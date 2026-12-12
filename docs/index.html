@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>湖光铃兰 · LakelightLily Studio</title>
+  <title>Lakelight Lily · 湖光铃兰工作室</title>
   <meta name="description" content="湖光铃兰为 Mac 玩家开发游戏工具。在这里了解并下载 Minecraft 启动器 PCL.Swift 和 PlayCover 版《原神》辅助工具 BetterFI。">
   <link rel="icon" type="image/png" href="assets/studio.png">
   <link rel="stylesheet" href="style.css">
+  <script src="assets/marks.js" defer></script>
+  <script src="binary.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body id="top">
   <header>
     <nav class="wrap" aria-label="主导航">
       <a class="studio" href="#top" aria-label="湖光铃兰首页">
-        <img src="assets/studio.png" width="40" height="40" alt="">湖光铃兰
+        <img src="assets/studio.png" width="40" height="40" alt="">Lakelight Lily
       </a>
       <a href="#pcl">PCL.Swift</a>
       <a href="#betterfi">BetterFI</a>
@@ -23,8 +25,19 @@
   </header>
 
   <main>
+    <section class="intro" aria-labelledby="studio-title">
+      <div class="intro-layout">
+        <div class="intro-copy">
+          <h1 id="studio-title" lang="en">Lakelight<br>Lily</h1>
+          <p class="studio-name">湖光铃兰工作室</p>
+          <p class="mission">我们致力于在 macOS 上更好的玩原神（</p>
+        </div>
+        <canvas class="emblem" width="620" height="600" role="img" aria-label="由 0 和 1 组成的湖光铃兰、PCL.Mac 和 BetterFI 标识轮播"></canvas>
+      </div>
+    </section>
+
     <section class="product launcher" id="pcl" aria-labelledby="pcl-title">
-      <h1 id="pcl-title">PCL.Swift</h1>
+      <h2 id="pcl-title">PCL.Swift</h2>
       <p>为 Mac 打造的 Minecraft 启动器。</p>
       <div class="actions">
         <a class="button" href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/latest" data-dialog="pcl-download" aria-label="下载 PCL.Swift Mac 版">下载 Mac 版</a>
@@ -33,7 +46,7 @@
       <div class="mac">
         <div class="display">
           <div class="desktop">
-            <img src="assets/pcl-window.png" width="2224" height="1380" fetchpriority="high" alt="PCL.Swift 的模组下载界面，可按游戏版本和加载器筛选模组。">
+            <img src="assets/pcl-window.png" width="2224" height="1380" alt="PCL.Swift 的模组下载界面，可按游戏版本和加载器筛选模组。">
           </div>
         </div>
         <div class="base"></div>
