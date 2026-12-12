@@ -198,27 +198,23 @@ Xcode UI 里选工具链能起来，是因为 GUI 走的是另一条解析路径
   不要改成每帧随机（否则同一场动画会抖动）。
 - 向导背景是固定 64pt 线距的无限纯网格（只有横竖线，没有对角线），实现在
   `Views/Startup/WizardGridBackground.swift`；不要改回 5×5 固定分割或对角线，否则窗口变大时会被拉稀。
-- 导航栏背景有「纯色 / 线格 / 液态玻璃」三种，存在 `LauncherConfig.navigationBarBackground`，由
+- 导航栏背景有「纯色 / 线格 / 系统模糊」三种，存在 `LauncherConfig.navigationBarBackground`，由
   `Components/NavigationBarBackgroundView.swift` 统一绘制，向导顶栏与启动器顶栏共用；
   「线格」是主题色底 + 白色网格。
-  「液态玻璃」在 `Components/LiquidGlassView.swift`：macOS 26 起用 `NSGlassEffectView`
-  （真正的 Liquid Glass），更低版本退回 `NSVisualEffectView` 的 `.headerView` + `.behindWindow`
-  （系统原生的那层模糊）。**两档都不掺主题色**（`tintColor = nil`）：掺了就是一块带渐变的纯色板，
-  不是玻璃；FlClash 那类实现也是这个观感。下面三条缺一条，玻璃就会「还是原主题色」：
-  1. 这一档挂载时把宿主窗口改成 `isOpaque = false` + 清空底色（视图移出视图树时恢复）。
-     **不要**改成常驻——窗口长期不透明时，玻璃只会渲染成一块纯色；
-  2. 页面底色（`ContentView` 的 `.background(colorBackground / colorGray8)`）**只铺内容区**，
-     不铺到标题栏下面：玻璃采样的是它背后那层内容，底色铺过去就永远是主题色；
-  3. 玻璃是浅色的，标题栏前景色要跟着换深色（`TitleBarView.barForeground`，以及 `PageButton` /
-     `WindowButton` 里的 `isGlassBar`），白字在浅玻璃上会糊掉。
+  「系统模糊」在 `Components/LiquidGlassView.swift`：只用 `NSVisualEffectView` 的
+  `.behindWindow` 系统材质，不掺主题色。设置键与类型名仍沿用 `liquidGlass` / `LiquidGlassView`，
+  **不要改 rawValue**，否则已有配置会失效。
+  **不要再把宿主窗口设成 `isOpaque = false` + 清空底色**：整窗透明会让台前调度切回时
+  丢掉稳定的窗口阴影（先闪一下，随后阴影消失）。`NSVisualEffectView` 在普通不透明窗口里
+  就能采样窗口背后的画面；macOS 26 的 `NSGlassEffectView` 在没有整窗透明时会退化成灰板，
+  所以这里不叠它。标题栏前景色仍按这一档切换（`TitleBarView.barForeground`，以及
+  `PageButton` / `WindowButton` 里的 `isGlassBar`），白字在浅色模糊上会糊掉。
   「模糊程度」滑块（`LauncherConfig.navigationBarBlur`，0…100）**不是真的半径**：
-  NSVisualEffectView / NSGlassEffectView 都没有暴露模糊半径。它由三层一起响应，缺一层就「拖了没反应」：
+  `NSVisualEffectView` 没有暴露模糊半径。它由两层一起响应，缺一层就「拖了没反应」：
   1. 材质档位（`FrostedBackdrop.material`）：`.underPageBackground` / `.underWindowBackground` / `.headerView`
      三档，这是**真正的**模糊强弱差；
-  2. 玻璃不透明度（`GlassSurface().opacity(0.25 + 0.75 * intensity)`）：低档让开、高档盖满；
-  3. 一层很淡的雾（`.windowBackgroundColor`，0.10…0.24）兜住最低档的对比度。
-  **雾化层必须叠在玻璃之上**：NSGlassEffectView 采样的是窗口背后的画面，不会把叠在它下面的
-  兄弟视图混进去——早先把雾放在玻璃下面，滑块拖到底也毫无变化（`调了没用` 就是它）。
+  2. 一层很淡的雾（`.windowBackgroundColor`，0.10…0.24）：补材质档位之间的过渡，
+     并兜住最低档的对比度。
   想换成真正的半径只能自己渲染窗口背后的画面，那要屏幕录制权限，不值得。
   深色外观下，标题栏**选中**页签的文字用 `.color3`，与左侧边栏选中项同一套颜色；
   浅色仍用更深的 `.color2`（白底药丸上 color3 偏浅）。

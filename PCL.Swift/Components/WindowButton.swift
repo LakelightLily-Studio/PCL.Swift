@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct WindowButton: View {
-    /// 观察配置：标题栏切到「液态玻璃」时它是浅色的，图标要换成深色。
+    /// 观察配置：标题栏切到「系统模糊」时图标要换成深色。
     @ObservedObject private var configObserver: LauncherConfigObserver = .shared
     @State private var hovered: Bool = false
     private let icon: ImageResource

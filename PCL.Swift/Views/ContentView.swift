@@ -33,9 +33,8 @@ struct ContentView: View {
             .background { BackgroundImageView() }
             // 页面底色：默认是主题色的浅色，「叠加彩色背景」关掉时退回中性灰（PCL2 的 #f5f5f5）。
             //
-            // **只铺内容区，不铺标题栏**：标题栏选「液态玻璃」时，玻璃采样的是它背后那层内容，
-            // 底色一旦铺到标题栏下面，玻璃就永远是一块主题色板（看起来"还有原主题色"）。
-            // 纯色 / 线格两档的标题栏自己画底色（NavigationBarBackgroundView），不受影响。
+            // **只铺内容区，不铺标题栏**：三档标题栏都由 NavigationBarBackgroundView 自己画底色，
+            // 内容区底色铺到标题栏下面没有意义，切页时还可能从标题栏边缘露出来。
             .background(LauncherConfig.shared.backgroundColorful ? Color.colorBackground : Color.colorGray8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

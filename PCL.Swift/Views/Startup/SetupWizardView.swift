@@ -116,7 +116,7 @@ struct SetupWizardView: View {
     private var titleBar: some View {
         ZStack(alignment: .leading) {
             NavigationBarBackgroundView()
-            // 「液态玻璃」是浅色的，白字看不清；与启动器标题栏同一套判断。
+            // 「系统模糊」是浅色的，白字看不清；与启动器标题栏同一套判断。
             MyText(
                 step.pageTitle,
                 size: 22,

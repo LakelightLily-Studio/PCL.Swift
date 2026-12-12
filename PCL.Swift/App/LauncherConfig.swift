@@ -200,7 +200,7 @@ class LauncherConfig: Codable {
     public var navigationBarBackground: NavigationBarBackground = .theme {
         didSet { LauncherConfig.markDirty() }
     }
-    /// 「液态玻璃」这一档的模糊程度（0…100）。
+    /// 「系统模糊」这一档的模糊程度（0…100）。
     ///
     /// 系统材质的模糊半径本身不可调，所以这里映射成「材质档位 + 雾化罩」：
     /// 0 最清透（背后的画面几乎原样透出来），100 最糊（像一层厚磨砂）。
@@ -656,15 +656,16 @@ public enum NavigationBarBackground: String, Codable, CaseIterable, CustomString
     case theme
     /// 主题色 + 白色线格。
     case lines
-    /// 液态玻璃：标题栏换成玻璃材质，系统不支持时退回 macOS 原生的模糊。
+    /// 系统模糊：标题栏使用 macOS 原生材质，窗口保持不透明。
+    ///
+    /// rawValue 沿用 `liquidGlass`，避免已有配置在升级后失效。
     case liquidGlass
 
     public var description: String {
         switch self {
         case .theme: "纯色"
         case .lines: "线格"
-        // 还在打磨：模糊程度、深浅色下的对比度都可能会变，先标个 Beta。
-        case .liquidGlass: "液态玻璃 Beta"
+        case .liquidGlass: "系统模糊"
         }
     }
 }

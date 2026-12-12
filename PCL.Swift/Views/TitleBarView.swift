@@ -92,7 +92,7 @@ struct TitleBarView: View {
 
     /// 标题栏前景色。
     ///
-    /// 「液态玻璃」是一块浅色玻璃（不掺主题色），白字会糊在背景里，所以那一档换成深色；
+    /// 「系统模糊」不掺主题色，白字会糊在浅色背景里，所以那一档换成中性主文字色；
     /// 「纯色 / 线格」两档都是主题色底，仍然用白字。
     private var barForeground: Color {
         LauncherConfig.shared.navigationBarBackground == .liquidGlass ? .color1 : .white
@@ -263,11 +263,11 @@ private enum TitleBarTransition {
 
 private struct PageButton: View {
     @ObservedObject private var router: AppRouter = .shared
-    /// 观察配置：切到「液态玻璃」时前景色要跟着从白换成深色。
+    /// 观察配置：切到「系统模糊」时前景色要跟着从白换成中性主文字色。
     @ObservedObject private var configObserver: LauncherConfigObserver = .shared
     @State private var hovered: Bool = false
     private var isRoot: Bool { router.root == route }
-    /// 标题栏是不是浅色的玻璃：那一档白字看不清，得换深色。
+    /// 标题栏是不是系统模糊：那一档白字看不清，得换深色。
     private var isGlassBar: Bool {
         LauncherConfig.shared.navigationBarBackground == .liquidGlass
     }

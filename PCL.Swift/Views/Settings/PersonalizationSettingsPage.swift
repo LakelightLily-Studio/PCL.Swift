@@ -27,7 +27,7 @@ struct PersonalizationSettingsPage: View {
     @State private var colorfulBackground: Bool = LauncherConfig.shared.backgroundColorful
     /// 当前外观模式。改动立刻交给 ThemeManager：它负责换色板、换 NSApp.appearance 并重建视图树。
     @State private var appearanceMode: AppearanceMode = LauncherConfig.shared.appearanceMode
-    /// 标题栏「液态玻璃」的模糊程度（0…100）。
+    /// 标题栏「系统模糊」的模糊程度（0…100）。
     @State private var navigationBarBlur: Int = LauncherConfig.shared.navigationBarBlur
 
     var body: some View {
@@ -235,7 +235,7 @@ struct PersonalizationSettingsPage: View {
                     .frame(maxWidth: .infinity)
                 }
 
-                // 模糊程度只对「液态玻璃」有意义，其余两档是实心底色，拖动条没有作用。
+                // 模糊程度只对「系统模糊」有意义，其余两档是实心底色，拖动条没有作用。
                 if LauncherConfig.shared.navigationBarBackground == .liquidGlass {
                     SettingRow("模糊程度", labelWidth: 120) {
                         HStack(spacing: 12) {
