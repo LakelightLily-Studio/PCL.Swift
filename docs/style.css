@@ -102,6 +102,32 @@ nav a:hover { color: var(--blue); text-decoration: none; }
   0%, 100% { transform: perspective(1200px) translateY(1%) rotateY(-5deg) rotateX(2deg); }
   50% { transform: perspective(1200px) translateY(-1%) rotateY(5deg) rotateX(-2deg); }
 }
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(12px, env(safe-area-inset-bottom), 100% - 100svh + 12px);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--ink);
+}
+.scroll-hint::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+  opacity: .45;
+  animation: scroll-hint 2.8s ease-in-out infinite;
+}
+@keyframes scroll-hint {
+  0%, 100% { opacity: .16; transform: translateY(-5px) rotate(45deg); }
+  50% { opacity: .55; transform: translateY(3px) rotate(45deg); }
+}
 
 /* 产品展示 */
 .product { text-align: center; overflow: hidden; }
@@ -320,8 +346,12 @@ dialog::backdrop { background: #0007; }
   nav { gap: 2vw; }
   nav a { font-size: 12px; }
 }
+@media (max-width: 760px) and (max-height: 880px) {
+  .intro-layout { min-height: calc(100svh - var(--nav-height)); padding-block: 24px 44px; }
+  .emblem { max-width: max(180px, 100svh - 40vw - 220px); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   a, .intro::before, .intro::after { transition: none; }
-  .emblem { animation: none; }
+  .emblem, .scroll-hint::before { animation: none; }
 }
