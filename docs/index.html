@@ -4,12 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lakelight Lily · 湖光铃兰工作室</title>
-  <meta name="description" content="湖光铃兰为 Mac 玩家开发游戏工具。在这里了解并下载 Minecraft 启动器 PCL.Swift 和 PlayCover 版《原神》辅助工具 BetterFI。">
+  <meta name="description" content="湖光铃兰为 Mac 玩家开发游戏工具。在这里了解 Minecraft 启动器 PCL.Swift 和 PlayCover 版《原神》辅助工具 BetterFI。">
   <link rel="icon" type="image/png" href="assets/studio.png">
   <link rel="stylesheet" href="style.css">
   <script src="assets/marks.js" defer></script>
   <script src="binary.js" defer></script>
-  <script src="site.js" defer></script>
 </head>
 <body id="top">
   <header>
@@ -17,52 +16,49 @@
       <a class="studio" href="#top" aria-label="湖光铃兰首页">
         <img src="assets/studio.png" width="40" height="40" alt="">Lakelight Lily
       </a>
-      <a href="#pcl">PCL.Swift</a>
-      <a href="#betterfi">BetterFI</a>
+      <a href="pcl-swift.html">PCL.Swift</a>
+      <a href="betterfi.html">BetterFI</a>
       <a href="#about">关于我们</a>
       <a href="https://github.com/LakelightLily-Studio" class="external" aria-label="湖光铃兰 GitHub 主页">GitHub</a>
     </nav>
   </header>
 
   <main>
-    <section class="intro" aria-labelledby="studio-title">
-      <div class="intro-layout">
-        <div class="intro-copy">
-          <h1 id="studio-title" lang="en">Lakelight<br>Lily</h1>
-          <p class="studio-name">湖光铃兰工作室</p>
-          <p class="mission">我们致力于在 macOS 上更好的玩原神（</p>
-        </div>
-        <canvas class="emblem" width="620" height="600" role="img" aria-label="由 0 和 1 组成的湖光铃兰、PCL.Mac 和 BetterFI 标识轮播"></canvas>
-      </div>
-      <a class="scroll-hint" href="#pcl" aria-label="向下浏览 PCL.Swift"></a>
-    </section>
-
-    <section class="product launcher" id="pcl" aria-labelledby="pcl-title">
-      <h2 id="pcl-title">PCL.Swift</h2>
-      <p>为 Mac 打造的 Minecraft 启动器。</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/latest" data-dialog="pcl-download" aria-label="下载 PCL.Swift Mac 版">下载 Mac 版</a>
-        <a class="more" href="https://github.com/LakelightLily-Studio/PCL.Swift#readme" data-dialog="pcl-info" aria-label="进一步了解 PCL.Swift">进一步了解</a>
-      </div>
-      <div class="mac">
-        <div class="display">
-          <div class="desktop">
-            <img src="assets/pcl-window.png" width="2224" height="1380" alt="PCL.Swift 的模组下载界面，可按游戏版本和加载器筛选模组。">
+    <div class="story">
+      <div id="projects" aria-hidden="true"></div>
+      <div class="intro">
+        <div class="intro-layout">
+          <div class="titles">
+            <div class="intro-copy">
+              <h1 id="studio-title" lang="en">Lakelight<br>Lily</h1>
+              <p class="studio-name">湖光铃兰工作室</p>
+              <p class="mission">我们致力于在 macOS 上更好的玩原神（</p>
+            </div>
+            <h2 id="projects-title">当前项目</h2>
+          </div>
+          <div class="visual">
+            <canvas class="emblem" width="620" height="600" role="img" aria-label="由 0 和 1 组成的湖光铃兰、PCL.Mac 和 BetterFI 标识轮播"></canvas>
+            <div class="deck" role="group" aria-labelledby="projects-title">
+              <a class="card pcl" href="pcl-swift.html">
+                <div class="face">
+                  <div class="icon"><img src="assets/pcl-swift.png" width="512" height="512" alt=""></div>
+                  <h3>PCL.Swift</h3>
+                  <p>Minecraft 启动器</p>
+                </div>
+              </a>
+              <a class="card better" href="betterfi.html">
+                <div class="face">
+                  <div class="icon"><img src="assets/betterfi.png" width="256" height="256" alt=""></div>
+                  <h3>BetterFI</h3>
+                  <p>原神辅助工具</p>
+                </div>
+              </a>
+            </div>
           </div>
         </div>
-        <div class="base"></div>
+        <a class="scroll-hint" href="#projects" aria-label="向下浏览当前项目"></a>
       </div>
-    </section>
-
-    <section class="product assistant" id="betterfi" aria-labelledby="better-title">
-      <h2 id="better-title">BetterFI</h2>
-      <p>适用于 PlayCover 的《原神》辅助工具。</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/LakelightLily-Studio/BetterFI/releases" data-dialog="better-download" aria-label="下载 BetterFI 预览版">下载预览版</a>
-        <a class="more" href="https://github.com/LakelightLily-Studio/BetterFI#readme" data-dialog="better-info" aria-label="进一步了解 BetterFI">进一步了解</a>
-      </div>
-      <img class="better-window" src="assets/betterfi-window.png" loading="lazy" width="2442" height="1614" alt="BetterFI 的启动页，可选择要捕获的游戏窗口并查看实时画面。">
-    </section>
+    </div>
 
     <section class="wrap about" id="about" aria-labelledby="about-title">
       <h2 id="about-title">关于湖光铃兰</h2>
@@ -85,74 +81,5 @@
       </div>
     </div>
   </footer>
-
-  <dialog id="pcl-info" aria-labelledby="pcl-info-title">
-    <div class="sheet">
-      <form method="dialog"><button aria-label="关闭"></button></form>
-      <img class="pcl-icon" src="assets/pcl-swift.png" width="80" height="80" alt="">
-      <h2 id="pcl-info-title">PCL.Swift</h2>
-      <p class="requirements">macOS 12.0 或更高版本 · Apple 芯片和 Intel 处理器</p>
-      <h3>为每个游戏版本独立配置</h3>
-      <p>为每个游戏实例分别保存存档、模组和配置。你可以给整合包单独指定 Java 和内存，其他实例继续沿用全局设置。</p>
-      <h3>搜索模组，分享整合包</h3>
-      <p>按游戏版本和加载器筛选模组，在启动器里下载、启用和更新。想把配置分享给朋友，也可以把整个实例导出为整合包。</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/latest" data-dialog="pcl-download">下载 Mac 版</a>
-        <a class="external" href="https://github.com/LakelightLily-Studio/PCL.Swift">查看源代码</a>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="better-info" aria-labelledby="better-info-title">
-    <div class="sheet">
-      <form method="dialog"><button aria-label="关闭"></button></form>
-      <img src="assets/betterfi.png" width="64" height="64" alt="">
-      <h2 id="better-info-title">BetterFI</h2>
-      <p class="requirements">macOS 14.0 或更高版本 · Apple 芯片 · PlayCover</p>
-      <h3>自定义拾取规则</h3>
-      <p>在游戏窗口中识别可拾取物品，按黑白名单和自定义规则自动拾取，跳过对话和设置选项。支持 F、E、G 三种拾取键。</p>
-      <h3>开启自动拾取</h3>
-      <p>用 PlayCover 打开《原神》，启用键鼠界面并选择 16:10 窗口。在 BetterFI 中启动截图器，再到「实时触发」中开启自动拾取。切出游戏时，拾取会暂停。</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/LakelightLily-Studio/BetterFI/releases" data-dialog="better-download">下载预览版</a>
-        <a class="external" href="https://github.com/LakelightLily-Studio/BetterFI">查看源代码</a>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="pcl-download" aria-labelledby="pcl-download-title">
-    <div class="sheet">
-      <form method="dialog"><button aria-label="关闭"></button></form>
-      <h2 id="pcl-download-title">下载 PCL.Swift</h2>
-      <p class="requirements">v2.2.2 · macOS 12.0 或更高版本</p>
-      <p>请在苹果菜单的「关于本机」中查看芯片或处理器，选择对应的安装包。</p>
-      <div class="packages">
-        <a href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/download/v2.2.2/PCL.Swift-2.2.2-arm64.dmg">
-          <span>Apple 芯片<small>arm64 · DMG</small></span>
-        </a>
-        <a href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/download/v2.2.2/PCL.Swift-2.2.2-x86_64.dmg">
-          <span>Intel 处理器<small>x86_64 · DMG</small></span>
-        </a>
-      </div>
-      <p>打开 DMG，将 PCL.Swift 拖入「应用程序」文件夹。首次启动时，向导会帮你设置账号和 Java。</p>
-      <a class="external" href="https://github.com/LakelightLily-Studio/PCL.Swift/releases">所有版本和 ZIP 安装包</a>
-    </div>
-  </dialog>
-
-  <dialog id="better-download" aria-labelledby="better-download-title">
-    <div class="sheet">
-      <form method="dialog"><button aria-label="关闭"></button></form>
-      <h2 id="better-download-title">下载 BetterFI</h2>
-      <p class="requirements">v0.1.0 预览版 · macOS 14.0 或更高版本</p>
-      <p>需要搭载 Apple 芯片的 Mac，并通过 PlayCover 安装《原神》。</p>
-      <div class="packages">
-        <a href="https://github.com/LakelightLily-Studio/BetterFI/releases/download/v0.1.0/BetterFI-0.1.0-macOS-arm64.zip">
-          <span>Apple 芯片<small>arm64 · ZIP</small></span>
-        </a>
-      </div>
-      <p>解压后将 BetterFI 拖入「应用程序」文件夹。首次使用时，在「隐私与安全性」中授予屏幕录制和辅助功能权限。</p>
-      <a class="external" href="https://github.com/LakelightLily-Studio/BetterFI/releases">所有版本与安装说明</a>
-    </div>
-  </dialog>
 </body>
 </html>
