@@ -18,8 +18,75 @@
   const period = hold + transition;
   const width = 620;
   const height = 600;
-  const radius = 98;
-  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false, strength: 0 };
+  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false, intensity: 0 };
+  const rest = document.createElement('canvas');
+  const cache = rest.getContext('2d');
+  const rim = document.createElement('canvas');
+  const edge = rim.getContext('2d');
+  let cachedIndex = -1;
+  let litArea = null;
+
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    pointer.targetX = event.offsetX * canvas.width / canvas.clientWidth;
+    pointer.targetY = event.offsetY * canvas.height / canvas.clientHeight;
+    if (!pointer.active) {
+      pointer.x = pointer.targetX;
+      pointer.y = pointer.targetY;
+    }
+    pointer.active = true;
+    requestRender();
+  });
+  function hideGlow() {
+    pointer.active = false;
+    requestRender();
+  }
+  canvas.addEventListener('pointerleave', hideGlow);
+  canvas.addEventListener('pointercancel', hideGlow);
+
+  // 在指针附近扩展笔画轮廓，扣除字形本身。光边从数字背后合成，不覆盖笔画。
+  function illuminate() {
+    if (!pointer.intensity) return;
+    const { x, y } = pointer;
+    const side = rim.width;
+    const radius = side / 2;
+    const left = Math.round(x - radius);
+    const top = Math.round(y - radius);
+    const source = cachedIndex < 0 ? canvas : rest;
+    const offset = Math.max(1, Math.round(canvas.width / width));
+    const sample = (dx, dy) => edge.drawImage(source, left, top, side, side, dx, dy, side, side);
+
+    edge.clearRect(0, 0, side, side);
+    edge.save();
+    edge.globalAlpha = .28;
+    sample(-2 * offset, 0);
+    sample(2 * offset, 0);
+    sample(0, -2 * offset);
+    sample(0, 2 * offset);
+    edge.globalAlpha = 1;
+    sample(-offset, 0);
+    sample(offset, 0);
+    sample(0, -offset);
+    sample(0, offset);
+    edge.globalCompositeOperation = 'destination-out';
+    sample(0, 0);
+    edge.globalCompositeOperation = 'source-in';
+    const falloff = edge.createRadialGradient(radius, radius, 0, radius, radius, radius);
+    falloff.addColorStop(0, '#ffffff');
+    falloff.addColorStop(.32, '#fffffff5');
+    falloff.addColorStop(.7, '#ffffff55');
+    falloff.addColorStop(1, '#ffffff00');
+    edge.fillStyle = falloff;
+    edge.fillRect(0, 0, side, side);
+    edge.restore();
+
+    context.save();
+    context.globalAlpha = pointer.intensity;
+    context.globalCompositeOperation = 'destination-over';
+    context.drawImage(rim, left, top);
+    context.restore();
+    litArea = [left, top, side, side];
+  }
 
   // 所有色阶共用一张字形表，重组时也无需逐字切换纹理或计算阴影。
   const atlas = document.createElement('canvas');
@@ -36,17 +103,6 @@
     pen.fillText('1', 60, i * 48 + 25);
   });
 
-  const halo = document.createElement('canvas');
-  halo.width = halo.height = 2 * radius;
-  const light = halo.getContext('2d');
-  const gradient = light.createRadialGradient(radius, radius, 0, radius, radius, radius);
-  gradient.addColorStop(0, '#ffffff');
-  gradient.addColorStop(.33, '#ffffffbc');
-  gradient.addColorStop(.68, '#ffffff47');
-  gradient.addColorStop(1, '#ffffff00');
-  light.fillStyle = gradient;
-  light.fillRect(0, 0, halo.width, halo.height);
-
   // 亮部前凸、暗部内收。按方位配对，让相邻区域的数字成束流动。
   const shapes = binaryMarks.map(({ name, rows }) => {
     const dots = [];
@@ -61,9 +117,8 @@
         const depth = dome * 74 + relief;
         const scale = 1 + depth / 870;
         dots.push({
-          x: x * scale,
-          y: y * scale,
-          depth: Math.round((depth - 30) / 12) * 12,
+          x: x * scale + .13 * (depth - 30),
+          y: y * scale - .07 * (depth - 30),
           scale,
           ink: colors.indexOf(palettes[name][tone]) * 48,
           order: Math.atan2(y, x) + Math.random() * .38,
@@ -80,9 +135,7 @@
     const positions = shapes.map(shape => {
       const index = Math.floor(i * shape.length / count);
       if (index === Math.floor((i - 1) * shape.length / count)) return null;
-      const dot = shape[index];
-      dot.digit = digit;
-      return dot;
+      return shape[index];
     });
     return {
       positions,
@@ -93,75 +146,29 @@
     };
   });
 
-  function drawDigit(ctx, digit, ink, x, y, size) {
-    ctx.drawImage(atlas, digit * 40, ink, 40, 48,
+  function drawDigit(digit, ink, x, y, size) {
+    context.drawImage(atlas, digit * 40, ink, 40, 48,
       width / 2 + x - 5 * size, height / 2 + y - 6 * size, 10 * size, 12 * size);
   }
 
-  function drawLight() {
-    if (!pointer.strength) return;
-    context.globalAlpha = pointer.strength;
-    context.drawImage(halo, pointer.x - radius, pointer.y - radius);
-    context.globalAlpha = 1;
-  }
-
-  function drawInteractive(digit, ink, x, y, size) {
-    const dx = x + width / 2 - pointer.x;
-    const dy = y + height / 2 - pointer.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    const lift = reducedMotion.matches ? 0 : pointer.strength * (1 - smooth(distance / 86));
-    const push = 23 * lift / Math.sqrt(distance * distance + 90);
-    drawDigit(context, digit, ink, x + dx * push, y + dy * push - lift * 7, size * (1 + lift * .23));
-  }
-
-  // 按景深缓存数字。平时只移动这些透明图层，悬浮区域才逐字重绘。
-  const layers = new Map();
-  let cachedIndex = -1;
-  function cacheLayers(index) {
-    for (const layer of layers.values()) {
-      layer.ctx.clearRect(0, 0, width, height);
-      layer.dots.length = 0;
-    }
-    for (const dot of shapes[index]) {
-      if (!layers.has(dot.depth)) {
-        const surface = document.createElement('canvas');
-        surface.width = canvas.width;
-        surface.height = canvas.height;
-        const ctx = surface.getContext('2d');
-        ctx.scale(surface.width / width, surface.height / height);
-        layers.set(dot.depth, { ctx, dots: [] });
+  function drawRest(index) {
+    if (cachedIndex !== index) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.save();
+      context.scale(canvas.width / width, canvas.height / height);
+      for (const particle of particles) {
+        const dot = particle.positions[index];
+        if (dot) drawDigit(particle.digit, dot.ink, dot.x, dot.y, dot.scale);
       }
-      const layer = layers.get(dot.depth);
-      layer.dots.push(dot);
-      drawDigit(layer.ctx, dot.digit, dot.ink, dot.x, dot.y, dot.scale);
+      context.restore();
+      cache.clearRect(0, 0, rest.width, rest.height);
+      cache.drawImage(canvas, 0, 0);
+      cachedIndex = index;
+    } else if (litArea) {
+      context.clearRect(...litArea);
+      context.drawImage(rest, ...litArea, ...litArea);
     }
-    cachedIndex = index;
-  }
-
-  function drawRest(index, yaw, pitch) {
-    if (index !== cachedIndex) cacheLayers(index);
-    for (const [depth, layer] of layers) {
-      if (!layer.dots.length) continue;
-      context.drawImage(layer.ctx.canvas, depth * yaw, depth * pitch, width, height);
-    }
-    if (!pointer.strength) return;
-
-    context.save();
-    context.beginPath();
-    context.rect(pointer.x - radius, pointer.y - radius, 2 * radius, 2 * radius);
-    context.clip();
-    context.clearRect(0, 0, width, height);
-    drawLight();
-    for (const [depth, layer] of layers) {
-      for (const dot of layer.dots) {
-        const x = dot.x + depth * yaw;
-        const y = dot.y + depth * pitch;
-        if (Math.abs(x + width / 2 - pointer.x) > radius + 10) continue;
-        if (Math.abs(y + height / 2 - pointer.y) > radius + 10) continue;
-        drawInteractive(dot.digit, dot.ink, x, y, dot.scale);
-      }
-    }
-    context.restore();
+    litArea = null;
   }
 
   function smooth(t) {
@@ -169,8 +176,7 @@
     return v * v * (3 - 2 * v);
   }
 
-  function morph(index, next, progress, yaw, pitch) {
-    drawLight();
+  function morph(index, next, progress) {
     for (const particle of particles) {
       const from = particle.positions[index];
       const to = particle.positions[next];
@@ -189,36 +195,35 @@
       const cos = Math.cos(angle);
       const x = a.x + (b.x - a.x) * travel;
       const y = a.y + (b.y - a.y) * travel;
-      const depth = a.depth + (b.depth - a.depth) * travel;
       const swell = 1 + rebound * .52 + burst * (particle.spread * .14 - .16);
-      const px = (x * cos - y * sin) * swell + depth * yaw;
-      const py = (x * sin + y * cos) * swell + depth * pitch - burst * (16 + particle.spread * 26);
+      const px = (x * cos - y * sin) * swell;
+      const py = (x * sin + y * cos) * swell - burst * (16 + particle.spread * 26);
       const size = a.scale + (b.scale - a.scale) * travel + burst * particle.spread * .47;
       const ink = travel > .54 ? b.ink : a.ink;
       const digit = (particle.digit + Math.floor(eased * 6)) % 2;
       const opacity = from && to ? 1 : smooth(from ? 1 - t : t);
       context.globalAlpha = opacity * (1 - burst * .32);
-      if (pointer.strength) drawInteractive(digit, ink, px, py, size);
-      else drawDigit(context, digit, ink, px, py, size);
+      drawDigit(digit, ink, px, py, size);
     }
     context.globalAlpha = 1;
   }
 
+  // 两次重组之间只保留已绘制的画布。轻微起伏由合成层的 transform 完成。
   let visible = false;
   let frame = 0;
-  const startedAt = performance.now();
-  let previousFrame = 0;
-  function animate(now) {
+  let timer = 0;
+  let startedAt = performance.now();
+  let lastFrame = 0;
+  function render(now) {
     frame = 0;
-    const delta = Math.min(40, now - previousFrame);
-    previousFrame = now;
-    const follow = 1 - Math.exp(-delta / 55);
+    const delta = Math.max(0, now - lastFrame);
+    lastFrame = now;
+    const follow = reducedMotion.matches ? 1 : 1 - Math.exp(-delta / 55);
     pointer.x += (pointer.targetX - pointer.x) * follow;
     pointer.y += (pointer.targetY - pointer.y) * follow;
     const target = Number(pointer.active);
-    pointer.strength += (target - pointer.strength) * (1 - Math.exp(-delta / 105));
-    if (Math.abs(pointer.strength - target) < .005) pointer.strength = target;
-
+    pointer.intensity += (target - pointer.intensity) * (1 - Math.exp(-Math.min(delta, 34) / 90));
+    if (Math.abs(target - pointer.intensity) < .005) pointer.intensity = target;
     const time = reducedMotion.matches ? 0 : Math.max(0, now - startedAt);
     const index = Math.floor(time / period) % shapes.length;
     const next = (index + 1) % shapes.length;
@@ -226,52 +231,54 @@
     const progress = (phase - hold) / transition;
     const mark = binaryMarks[progress > .45 ? next : index].name;
     if (intro.dataset.mark !== mark) intro.dataset.mark = mark;
-    const yaw = .16 * Math.sin(time / 1650 + .6);
-    const pitch = .1 * Math.cos(time / 1250);
-    context.clearRect(0, 0, width, height);
-    if (progress > 0) morph(index, next, progress, yaw, pitch);
-    else drawRest(index, yaw, pitch);
-
-    const moving = Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) > .15;
-    if (!reducedMotion.matches || moving || pointer.strength !== target) start();
-  }
-
-  function start() {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(animate);
-  }
-
-  canvas.addEventListener('pointermove', event => {
-    pointer.targetX = event.offsetX * width / canvas.clientWidth;
-    pointer.targetY = event.offsetY * height / canvas.clientHeight;
-    if (!pointer.active) {
-      pointer.x = pointer.targetX;
-      pointer.y = pointer.targetY;
+    if (progress > 0) {
+      cachedIndex = -1;
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.save();
+      context.scale(canvas.width / width, canvas.height / height);
+      morph(index, next, progress);
+      context.restore();
+    } else {
+      drawRest(index);
     }
-    pointer.active = true;
-    start();
-  });
-  function releasePointer() {
-    pointer.active = false;
-    start();
+    illuminate();
+    const moving = Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) > .25;
+    if (progress > 0 || moving || pointer.intensity !== target) {
+      requestRender();
+    } else if (!reducedMotion.matches) {
+      timer = setTimeout(requestRender, hold - phase + 1);
+    }
   }
-  canvas.addEventListener('pointerleave', releasePointer);
-  canvas.addEventListener('pointercancel', releasePointer);
-  new ResizeObserver(() => {
+
+  function requestRender() {
+    clearTimeout(timer);
+    if (!visible || document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pointer.active = false;
+      pointer.intensity = 0;
+    } else if (!frame) {
+      frame = requestAnimationFrame(render);
+    }
+  }
+
+  new ResizeObserver(([entry]) => {
     const resolution = Math.min(window.devicePixelRatio, 2);
-    const pixels = Math.round(canvas.clientWidth * resolution);
-    if (!pixels || canvas.width === pixels) return;
-    canvas.width = pixels;
-    canvas.height = Math.round(pixels * height / width);
-    context.scale(canvas.width / width, canvas.height / height);
-    layers.clear();
+    const pixels = Math.round(entry.contentRect.width * resolution);
+    if (!pixels || (rest.width === pixels && rest.height === canvas.height)) return;
+    canvas.width = rest.width = pixels;
+    canvas.height = rest.height = Math.round(pixels * height / width);
+    rim.width = rim.height = 2 * Math.ceil(pixels * .145);
     cachedIndex = -1;
-    start();
+    hideGlow();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (!visible) releasePointer();
-    start();
+    requestRender();
   }).observe(canvas);
-  document.addEventListener('visibilitychange', start);
-  reducedMotion.addEventListener('change', start);
+  document.addEventListener('visibilitychange', requestRender);
+  reducedMotion.addEventListener('change', () => {
+    startedAt = performance.now();
+    requestRender();
+  });
 })();

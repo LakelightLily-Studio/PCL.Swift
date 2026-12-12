@@ -55,30 +55,21 @@ nav a:hover { color: var(--blue); text-decoration: none; }
   content: "";
   position: absolute;
   z-index: -1;
-  filter: blur(clamp(55px, 7vw, 120px));
-  border-radius: 50%;
-  transition: background-color 1.4s;
+  transition: opacity 1.4s;
+  inset: -20% -25% -15% 12%;
 }
 .intro::before {
-  width: 54%;
-  height: 56%;
-  right: 2%;
-  top: 12%;
   transform: rotate(-22deg);
-  background-color: #b6eaff;
+  background: radial-gradient(ellipse 44% 34% at 56% 48%, #ace7ff, transparent),
+              radial-gradient(ellipse 43% 26% at 44% 66%, #cedaff, transparent);
 }
 .intro::after {
-  width: 72%;
-  height: 27%;
-  right: -1%;
-  bottom: 9%;
-  transform: rotate(-12deg);
-  background-color: #c9d8ff;
+  background: radial-gradient(ellipse 42% 37% at 55% 38%, #ffe1b4, transparent),
+              radial-gradient(ellipse 46% 27% at 47% 68%, #ffd1dc, transparent);
+  opacity: 0;
 }
-.intro[data-mark="pcl"]::before { background-color: #ffe4bc; }
-.intro[data-mark="pcl"]::after { background-color: #ffd6cc; }
-.intro[data-mark="better"]::before { background-color: #ffebc6; }
-.intro[data-mark="better"]::after { background-color: #fad5ed; }
+.intro:is([data-mark="pcl"], [data-mark="better"])::before { opacity: 0; }
+.intro:is([data-mark="pcl"], [data-mark="better"])::after { opacity: 1; }
 .intro-layout {
   width: min(1410px, 88%);
   min-height: clamp(580px, 100vh - var(--nav-height), 1040px);
@@ -100,7 +91,17 @@ nav a:hover { color: var(--blue); text-decoration: none; }
 }
 .studio-name { margin-top: 38px; font-size: clamp(23px, 2.15vw, 32px); line-height: 1.3; font-weight: 600; }
 .mission { color: #4e5462; font-size: clamp(16px, 1.43vw, 21px); margin-top: 12px; }
-.emblem { display: block; width: 100%; height: auto; aspect-ratio: 620 / 600; contain: paint; }
+.emblem {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 620 / 600;
+  animation: float 8.4s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: perspective(1200px) translateY(1%) rotateY(-5deg) rotateX(2deg); }
+  50% { transform: perspective(1200px) translateY(-1%) rotateY(5deg) rotateX(-2deg); }
+}
 
 /* 产品展示 */
 .product { text-align: center; overflow: hidden; }
@@ -280,8 +281,7 @@ dialog::backdrop { background: #0007; }
   .studio-name { margin-top: 24px; }
   .mission { margin-top: 8px; }
   .emblem { width: min(100%, 420px); margin-top: 15px; }
-  .intro::before { width: 90%; height: 38%; top: 44%; }
-  .intro::after { width: 90%; bottom: 1%; }
+  .intro::before, .intro::after { inset: 24% -40% -17% -40%; }
   .launcher h2 { font-size: 52px; }
   .assistant h2 { font-size: 46px; }
   .product p { font-size: 22px; }
@@ -323,4 +323,5 @@ dialog::backdrop { background: #0007; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   a, .intro::before, .intro::after { transition: none; }
+  .emblem { animation: none; }
 }
