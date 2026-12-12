@@ -14,7 +14,7 @@
       '684e96', '8b60af', '956ac6', 'a083da', 'ad91e8', 'd5c1f3'],
   };
   const hold = 3900;
-  const transition = 1650;
+  const transition = 1700;
   const period = hold + transition;
   const width = 620;
   const height = 600;
@@ -61,8 +61,9 @@
         const depth = dome * 74 + relief;
         const scale = 1 + depth / 870;
         dots.push({
-          x: x * scale + .13 * (depth - 30),
-          y: y * scale - .07 * (depth - 30),
+          x: x * scale,
+          y: y * scale,
+          depth: Math.round((depth - 30) / 12) * 12,
           scale,
           ink: colors.indexOf(palettes[name][tone]) * 48,
           order: Math.atan2(y, x) + Math.random() * .38,
@@ -86,7 +87,7 @@
     return {
       positions,
       digit,
-      delay: Math.random() * .085,
+      delay: Math.random() * .12,
       arc: .28 + Math.random() * .42,
       spread: Math.random() * 2 - 1,
     };
@@ -107,54 +108,58 @@
   function drawInteractive(digit, ink, x, y, size) {
     const dx = x + width / 2 - pointer.x;
     const dy = y + height / 2 - pointer.y;
-    const lift = pointer.strength * Math.max(0, 1 - (dx * dx + dy * dy) / 6400) ** 3;
-    const rise = reducedMotion.matches ? 0 : lift * 9;
-    drawDigit(context, digit, ink, x, y - rise, size * (1 + lift * .35));
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    const lift = reducedMotion.matches ? 0 : pointer.strength * (1 - smooth(distance / 86));
+    const push = 23 * lift / Math.sqrt(distance * distance + 90);
+    drawDigit(context, digit, ink, x + dx * push, y + dy * push - lift * 7, size * (1 + lift * .23));
   }
 
-  // 静止轮廓仅在换图或尺寸变化时绘制一次。移动指针时恢复上次照亮的局部，再更新新位置。
-  const rest = document.createElement('canvas');
-  const still = rest.getContext('2d');
+  // 按景深缓存数字。平时只移动这些透明图层，悬浮区域才逐字重绘。
+  const layers = new Map();
   let cachedIndex = -1;
-  let previousLight = null;
-  function drawRest(index) {
-    if (index !== cachedIndex) {
-      still.clearRect(0, 0, width, height);
-      for (const dot of shapes[index]) drawDigit(still, dot.digit, dot.ink, dot.x, dot.y, dot.scale);
-      context.clearRect(0, 0, width, height);
-      context.drawImage(rest, 0, 0, width, height);
-      cachedIndex = index;
-      previousLight = null;
+  function cacheLayers(index) {
+    for (const layer of layers.values()) {
+      layer.ctx.clearRect(0, 0, width, height);
+      layer.dots.length = 0;
     }
-    if (previousLight) {
-      context.save();
-      context.resetTransform();
-      context.clearRect(...previousLight);
-      context.drawImage(rest, ...previousLight, ...previousLight);
-      context.restore();
-      previousLight = null;
+    for (const dot of shapes[index]) {
+      if (!layers.has(dot.depth)) {
+        const surface = document.createElement('canvas');
+        surface.width = canvas.width;
+        surface.height = canvas.height;
+        const ctx = surface.getContext('2d');
+        ctx.scale(surface.width / width, surface.height / height);
+        layers.set(dot.depth, { ctx, dots: [] });
+      }
+      const layer = layers.get(dot.depth);
+      layer.dots.push(dot);
+      drawDigit(layer.ctx, dot.digit, dot.ink, dot.x, dot.y, dot.scale);
+    }
+    cachedIndex = index;
+  }
+
+  function drawRest(index, yaw, pitch) {
+    if (index !== cachedIndex) cacheLayers(index);
+    for (const [depth, layer] of layers) {
+      if (!layer.dots.length) continue;
+      context.drawImage(layer.ctx.canvas, depth * yaw, depth * pitch, width, height);
     }
     if (!pointer.strength) return;
 
-    const sx = canvas.width / width;
-    const sy = canvas.height / height;
-    const left = Math.max(0, Math.floor((pointer.x - radius) * sx));
-    const top = Math.max(0, Math.floor((pointer.y - radius) * sy));
-    const right = Math.min(canvas.width, Math.ceil((pointer.x + radius) * sx));
-    const bottom = Math.min(canvas.height, Math.ceil((pointer.y + radius) * sy));
-    previousLight = [left, top, right - left, bottom - top];
     context.save();
-    context.resetTransform();
-    context.clearRect(...previousLight);
     context.beginPath();
-    context.rect(...previousLight);
+    context.rect(pointer.x - radius, pointer.y - radius, 2 * radius, 2 * radius);
     context.clip();
-    context.scale(sx, sy);
+    context.clearRect(0, 0, width, height);
     drawLight();
-    for (const dot of shapes[index]) {
-      if (Math.abs(dot.x + width / 2 - pointer.x) > radius + 10) continue;
-      if (Math.abs(dot.y + height / 2 - pointer.y) > radius + 10) continue;
-      drawInteractive(dot.digit, dot.ink, dot.x, dot.y, dot.scale);
+    for (const [depth, layer] of layers) {
+      for (const dot of layer.dots) {
+        const x = dot.x + depth * yaw;
+        const y = dot.y + depth * pitch;
+        if (Math.abs(x + width / 2 - pointer.x) > radius + 10) continue;
+        if (Math.abs(y + height / 2 - pointer.y) > radius + 10) continue;
+        drawInteractive(dot.digit, dot.ink, x, y, dot.scale);
+      }
     }
     context.restore();
   }
@@ -164,17 +169,7 @@
     return v * v * (3 - 2 * v);
   }
 
-  // 先蓄力，再加速飞向目标。欠阻尼弹簧越过终点后回摆，最后一段平滑收敛到准确位置。
-  function spring(t) {
-    if (t <= .12) return -.055 * smooth(t / .12);
-    const u = (t - .12) / .88;
-    const wave = Math.cos(8.8 * u) + .625 * Math.sin(8.8 * u);
-    return 1 - 1.055 * Math.exp(-5.5 * u) * wave * (1 - smooth((u - .8) / .2));
-  }
-
-  function morph(index, next, progress) {
-    cachedIndex = -1;
-    context.clearRect(0, 0, width, height);
+  function morph(index, next, progress, yaw, pitch) {
     drawLight();
     for (const particle of particles) {
       const from = particle.positions[index];
@@ -182,22 +177,26 @@
       if (!from && !to) continue;
       const a = from || to;
       const b = to || from;
-      const delay = particle.delay + .15 * (.5 + (a.x - a.y) / 940);
-      const t = Math.min(1, Math.max(0, (progress - delay) / .76));
-      const travel = spring(t);
-      const burst = Math.sin(Math.PI * smooth(t / .54));
+      const delay = particle.delay + .17 * (.5 + (a.x - a.y) / 1000);
+      const t = Math.min(1, Math.max(0, (progress - delay) / .71));
+      // 保留整段缓入缓出的速度，只在靠近终点时叠加轻微回弹。
+      const eased = smooth(t);
+      const rebound = .072 * smooth((t - .67) / .2) * (1 - smooth((t - .87) / .13));
+      const travel = eased + rebound;
+      const burst = 4 * eased * (1 - eased);
       const angle = particle.arc * burst * (index % 2 ? -1 : 1);
       const sin = Math.sin(angle);
       const cos = Math.cos(angle);
       const x = a.x + (b.x - a.x) * travel;
       const y = a.y + (b.y - a.y) * travel;
-      const swell = 1 + (travel - 1) * .35 * smooth(t / .12) + burst * particle.spread * .2;
-      const px = (x * cos - y * sin) * swell;
-      const py = (x * sin + y * cos) * swell - burst * (16 + particle.spread * 26);
+      const depth = a.depth + (b.depth - a.depth) * travel;
+      const swell = 1 + rebound * .52 + burst * (particle.spread * .14 - .16);
+      const px = (x * cos - y * sin) * swell + depth * yaw;
+      const py = (x * sin + y * cos) * swell + depth * pitch - burst * (16 + particle.spread * 26);
       const size = a.scale + (b.scale - a.scale) * travel + burst * particle.spread * .47;
       const ink = travel > .54 ? b.ink : a.ink;
-      const digit = (particle.digit + Math.floor(smooth(t / .5) * 6)) % 2;
-      const opacity = from && to ? 1 : smooth((from ? .56 - t : t) / .45);
+      const digit = (particle.digit + Math.floor(eased * 6)) % 2;
+      const opacity = from && to ? 1 : smooth(from ? 1 - t : t);
       context.globalAlpha = opacity * (1 - burst * .32);
       if (pointer.strength) drawInteractive(digit, ink, px, py, size);
       else drawDigit(context, digit, ink, px, py, size);
@@ -207,18 +206,17 @@
 
   let visible = false;
   let frame = 0;
-  let timer = 0;
-  let startedAt = performance.now();
+  const startedAt = performance.now();
   let previousFrame = 0;
   function animate(now) {
     frame = 0;
     const delta = Math.min(40, now - previousFrame);
     previousFrame = now;
-    const follow = 1 - Math.exp(-delta / 22);
+    const follow = 1 - Math.exp(-delta / 55);
     pointer.x += (pointer.targetX - pointer.x) * follow;
     pointer.y += (pointer.targetY - pointer.y) * follow;
     const target = Number(pointer.active);
-    pointer.strength += (target - pointer.strength) * (1 - Math.exp(-delta / 70));
+    pointer.strength += (target - pointer.strength) * (1 - Math.exp(-delta / 105));
     if (Math.abs(pointer.strength - target) < .005) pointer.strength = target;
 
     const time = reducedMotion.matches ? 0 : Math.max(0, now - startedAt);
@@ -226,18 +224,19 @@
     const next = (index + 1) % shapes.length;
     const phase = time % period;
     const progress = (phase - hold) / transition;
-    const mark = binaryMarks[progress > .35 ? next : index].name;
+    const mark = binaryMarks[progress > .45 ? next : index].name;
     if (intro.dataset.mark !== mark) intro.dataset.mark = mark;
-    if (progress > 0) morph(index, next, progress);
-    else drawRest(index);
+    const yaw = .16 * Math.sin(time / 1650 + .6);
+    const pitch = .1 * Math.cos(time / 1250);
+    context.clearRect(0, 0, width, height);
+    if (progress > 0) morph(index, next, progress, yaw, pitch);
+    else drawRest(index, yaw, pitch);
 
     const moving = Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) > .15;
-    if (progress > 0 || moving || pointer.strength !== target) start();
-    else if (!reducedMotion.matches) timer = setTimeout(start, hold - phase + 1);
+    if (!reducedMotion.matches || moving || pointer.strength !== target) start();
   }
 
   function start() {
-    clearTimeout(timer);
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(animate);
   }
 
@@ -260,10 +259,11 @@
   new ResizeObserver(() => {
     const resolution = Math.min(window.devicePixelRatio, 2);
     const pixels = Math.round(canvas.clientWidth * resolution);
-    if (!pixels || rest.width === pixels && rest.height === canvas.height) return;
-    canvas.width = rest.width = pixels;
-    canvas.height = rest.height = Math.round(pixels * height / width);
-    for (const ctx of [context, still]) ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    if (!pixels || canvas.width === pixels) return;
+    canvas.width = pixels;
+    canvas.height = Math.round(pixels * height / width);
+    context.scale(canvas.width / width, canvas.height / height);
+    layers.clear();
     cachedIndex = -1;
     start();
   }).observe(canvas);
