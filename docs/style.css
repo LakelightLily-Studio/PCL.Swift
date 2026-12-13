@@ -255,10 +255,50 @@ nav a:hover { color: var(--blue); text-decoration: none; }
   .card:hover { z-index: 2; }
 }
 
-/* 团队与来源 */
-.about { padding-block: clamp(84px, 9vw, 144px); display: grid; grid-template-columns: 2fr 3fr; column-gap: 40px; }
-.about h2 { font-size: 40px; line-height: 1.16; font-weight: 600; letter-spacing: -.03em; }
-.about p { color: var(--secondary); font-size: 21px; line-height: 1.65; font-weight: 500; margin-bottom: 20px; }
+/* 关于段落停在视口内完成一次自动揭示，不要求用户逐像素对准动画进度。 */
+.about-story { position: relative; height: 142svh; min-height: 880px; }
+.about-panel {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-top: var(--nav-height);
+  overflow: hidden;
+}
+.about-panel::before {
+  content: "";
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  right: -28vw;
+  top: 7vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #d9eaffb0, transparent);
+  pointer-events: none;
+}
+.about { position: relative; display: grid; grid-template-columns: 40% 52%; justify-content: space-between; align-items: center; padding-block: 52px; }
+.about-eyebrow { color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .1em; margin-bottom: 18px; }
+.about h2 { font-size: clamp(38px, 4.7vw, 68px); line-height: 1.14; font-weight: 600; letter-spacing: -.045em; }
+.about-lead > p:not(.about-eyebrow) { color: var(--secondary); font-size: clamp(17px, 1.55vw, 21px); line-height: 1.78; margin-top: 24px; max-width: 31rem; }
+.about-lead > a { display: inline-flex; margin-top: 25px; min-height: 44px; align-items: center; }
+.about-facts { display: grid; gap: 12px; }
+.about-facts article {
+  position: relative;
+  padding: 22px 25px 21px 72px;
+  border-radius: 18px;
+  background: #ffffffad;
+  box-shadow: inset 0 0 0 .5px #52739b2b, 0 8px 28px -18px #1a35544f;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.about-facts span { position: absolute; left: 25px; top: 24px; color: #82a9ce; font: 500 13px/1 var(--pixel); letter-spacing: .05em; }
+.about-facts h3 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+.about-facts p { margin-top: 6px; color: var(--secondary); font-size: 14px; line-height: 1.65; }
+html.motion-ready .about-lead, html.motion-ready .about-facts article { opacity: 0; transform: translateY(42px); transition: opacity .72s ease, transform 1.05s cubic-bezier(.17,.78,.24,1); }
+html.motion-ready .about-facts article:nth-child(2) { transition-delay: .12s; }
+html.motion-ready .about-facts article:nth-child(3) { transition-delay: .24s; }
+html.motion-ready .about-story.is-visible :is(.about-lead, .about-facts article) { opacity: 1; transform: none; }
 footer { color: var(--secondary); font-size: 13px; }
 footer a { color: #424245; }
 .credits { padding-block: 26px; line-height: 1.8; border-bottom: 1px solid #d9d9dd; }
@@ -287,9 +327,12 @@ footer a { color: #424245; }
   .card h3 { font-size: 12.5cqw; }
   .card p { font-size: 6.8cqw; }
   .intro::before, .intro::after { inset: 16% -15% 0 -45%; mask-image: linear-gradient(transparent, black 15%); }
-  .about { grid-template-columns: 1fr; gap: 22px; padding-block: 68px; }
-  .about h2 { font-size: 32px; }
-  .about p { font-size: 18px; }
+  .about-story { height: auto; min-height: 0; }
+  .about-panel { position: relative; min-height: 0; padding-block: 70px; }
+  .about { grid-template-columns: 1fr; gap: 34px; padding-block: 0; }
+  .about h2 { font-size: clamp(34px, 8.8vw, 46px); }
+  .about-lead > p:not(.about-eyebrow) { font-size: 17px; }
+  .about-facts article { padding-left: 64px; }
   .footer-links { flex-wrap: wrap; gap: 16px; }
   .footer-links span { width: 100%; }
 }

@@ -487,4 +487,18 @@
     startedAt = performance.now();
     requestRender();
   });
+
+  const about = document.querySelector('.about-story');
+  if (about) {
+    if (reducedMotion.matches) {
+      about.classList.add('is-visible');
+    } else {
+      document.documentElement.classList.add('motion-ready');
+      new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          about.classList.toggle('is-visible', entry.isIntersecting);
+        }
+      }, { threshold: .18 }).observe(about);
+    }
+  }
 })();
