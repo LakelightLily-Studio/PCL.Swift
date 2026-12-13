@@ -452,6 +452,51 @@
     }
   }, { threshold: [0, .2] }).observe(about);
 
+  // ---------- 贡献者：实时读 GitHub，接口不可用时退回本地快照 ----------
+  const wall = document.getElementById('contributors-wall');
+  const contributorsMeta = document.getElementById('contributors-meta');
+  const contributorSnapshot = ['AnemoFlower', 'functy23', 'functy', 'YiZhiMCQiu', 'wunanc', 'yuanmua'];
+  function renderContributors(list, live) {
+    wall.textContent = '';
+    for (const person of list) {
+      const link = document.createElement('a');
+      link.className = 'contributor';
+      link.href = person.html_url || `https://github.com/${person.login}`;
+      link.setAttribute('role', 'listitem');
+      link.title = person.contributions ? `${person.login} · ${person.contributions} 次提交` : person.login;
+      const avatar = document.createElement('img');
+      avatar.src = person.avatar_url
+        ? person.avatar_url + (person.avatar_url.includes('?') ? '&' : '?') + 's=96'
+        : `https://github.com/${person.login}.png?size=96`;
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      avatar.width = 48;
+      avatar.height = 48;
+      const name = document.createElement('span');
+      name.textContent = person.login;
+      link.append(avatar, name);
+      wall.append(link);
+    }
+    contributorsMeta.textContent = live
+      ? `${list.length} 位贡献者 · 列表实时来自 GitHub`
+      : `${list.length} 位贡献者 · GitHub 接口暂不可用，展示本地快照`;
+  }
+  fetch('https://api.github.com/repos/LakelightLily-Studio/PCL.Swift/contributors?per_page=100')
+    .then(response => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    })
+    .then(list => renderContributors(list.filter(person => person.type !== 'Bot' && !person.login.endsWith('[bot]')), true))
+    .catch(() => renderContributors(contributorSnapshot.map(login => ({ login })), false));
+
+  const tailSections = [document.getElementById('contributors'), document.getElementById('thanks')];
+  const tailObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('is-visible', reducedMotion.matches || entry.intersectionRatio >= .15);
+    }
+  }, { threshold: [0, .15] });
+  for (const section of tailSections) tailObserver.observe(section);
+
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pageshow', () => {
     resizeEmblem();
@@ -466,6 +511,7 @@
     if (reducedMotion.matches) {
       if (projects.dataset.state !== 'done') finalizeProjects();
       about.classList.add('is-visible');
+      for (const section of tailSections) section.classList.add('is-visible');
     }
   });
 
