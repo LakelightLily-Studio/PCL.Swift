@@ -301,6 +301,7 @@ kbd { min-width: 35px; height: 31px; display: grid; place-items: center; padding
 .betterfi .guide details { border: 1px solid transparent; border-bottom-color: var(--fi-stroke); border-radius: 6px; margin-bottom: 4px; }
 .betterfi .guide details:hover { border-color: var(--fi-stroke); background: #ffffff80; }
 .betterfi .guide summary { min-height: 44px; padding-inline: 12px 34px; }
+.betterfi .guide p { padding-inline: 12px; }
 .betterfi .guide summary::after { right: 12px; }
 .betterfi footer { border-top: 1px solid var(--fi-stroke); }
 @media (max-width: 900px) {

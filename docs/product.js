@@ -73,6 +73,13 @@ for (const card of document.querySelectorAll('.component-card')) {
   });
 }
 
+// 指南区只读：禁止复制、剪切与选中，双击也不选词。
+for (const guide of document.querySelectorAll('.guide')) {
+  for (const type of ['copy', 'cut', 'selectstart', 'dblclick']) {
+    guide.addEventListener(type, event => event.preventDefault());
+  }
+}
+
 // 「今日人品」与 PCL.Swift ToolboxViewModel 同逻辑：用户名 + 日期 + ")" 做种，
 // MT19937-64 输出取高 32 位、无符号模 100 加 1；文案分档与弹窗层级照搬原版。
 // 浏览器读不到 macOS 用户名，这里用工作室名作为演示身份。
