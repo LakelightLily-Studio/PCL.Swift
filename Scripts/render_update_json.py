@@ -20,6 +20,16 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
+def git_blob_sha(path):
+    size = os.path.getsize(path)
+    digest = hashlib.sha1()
+    digest.update(b"blob " + str(size).encode("ascii") + b"\x00")
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", required=True)
@@ -28,6 +38,7 @@ def main():
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--mirror-base", default="")
     parser.add_argument("--github-base", default="")
+    parser.add_argument("--blob-base", default="")
     parser.add_argument("--notes-url", default="")
     parser.add_argument("--summary", default="")
     parser.add_argument("--rollout", type=int, default=100)
@@ -37,22 +48,30 @@ def main():
     version = args.tag.lstrip("vV")
     assets = {}
     for arch in ("arm64", "x86_64"):
-        name = "PCL.Swift-" + version + "-" + arch + ".zip"
-        path = os.path.join(args.assets_dir, name)
-        if not os.path.exists(path):
-            print("缺少产物：" + name, file=sys.stderr)
-            return 1
-        mirrors = []
-        if args.mirror_base:
-            mirrors.append(args.mirror_base + "/" + name)
-        if args.github_base:
-            mirrors.append(args.github_base + "/" + name)
-        assets[arch] = {
-            "url": args.base_url + "/dist/" + name,
-            "mirrors": mirrors,
-            "size": os.path.getsize(path),
-            "sha256": sha256_of(path),
-        }
+        for suffix, key in ((".zip", arch), (".dmg", arch + "_dmg")):
+            name = "PCL.Swift-" + version + "-" + arch + suffix
+            path = os.path.join(args.assets_dir, name)
+            if not os.path.exists(path):
+                if suffix == ".zip":
+                    print("缺少产物：" + name, file=sys.stderr)
+                    return 1
+                continue
+            mirrors = []
+            if args.base_url:
+                mirrors.append(args.base_url + "/dist/" + name)
+            if args.mirror_base:
+                mirrors.append(args.mirror_base + "/dist/" + name)
+            if args.github_base:
+                mirrors.append(args.github_base + "/" + name)
+            url = mirrors[0] if mirrors else ""
+            if args.blob_base:
+                url = args.blob_base + "/" + git_blob_sha(path) + "/dist/" + name
+            assets[key] = {
+                "url": url,
+                "mirrors": mirrors,
+                "size": os.path.getsize(path),
+                "sha256": sha256_of(path),
+            }
 
     releases = []
     if args.history and os.path.exists(args.history):

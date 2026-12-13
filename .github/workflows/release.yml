@@ -121,6 +121,7 @@ jobs:
             ln -s /Applications "dmg-$arch/将左边的 App 拖至此处"
             mkdir -p "dmg-$arch/.background"
             cp Packaging/background.png "dmg-$arch/.background/background.png"
+            cp Packaging/background@2x.png "dmg-$arch/.background/background@2x.png"
             hdiutil create -volname "PCL.Swift" -srcfolder "dmg-$arch" -ov -format UDZO \
               "PCL.Swift-$VERSION_NUMBER-$arch.dmg"
             echo "::endgroup::"
@@ -168,8 +169,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p assets
-          # 只取两个更新包；dmg 与 build.xcarchive.zip 不进分发仓库。
-          gh release download "$TAG" --pattern 'PCL.Swift-*.zip' --dir assets
+          # 更新包与 DMG 都进分发仓库；build.xcarchive.zip 仍不进。
+          gh release download "$TAG" --pattern 'PCL.Swift-*.zip' --pattern 'PCL.Swift-*.dmg' --dir assets
           ls -l assets
 
       - name: Publish manifest and packages

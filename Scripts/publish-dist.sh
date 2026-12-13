@@ -2,8 +2,9 @@
 # 把一次发版的更新包与清单推到国内分发仓库（GitCode）。
 #
 # 约定：
-#   - 只推 git 内容（清单 + 图片 + 小体积 zip）：公开仓库审核期间 Release 附件接口
-#     未必可用，而 API raw 直链一直可读，所以二进制跟着仓库走；
+#   - 只推 git 内容（清单 + 图片 + zip + dmg）：公开仓库审核期间 Release 附件接口
+#     未必可用，所以二进制跟着仓库走；清单主地址用 blobs/<git-sha> 直链
+#     （审核期间 raw/main 对二进制返回 403「暂不支持预览」，blobs 形式一直可读）；
 #   - token 只从环境变量读，不落盘、不进 URL（用 GIT_ASKPASS 传）；
 #   - 任何一步失败都返回非 0，由 workflow 决定是否阻断。
 #
@@ -50,6 +51,14 @@ if [ "$ASSETS_ONLY" != "1" ]; then
   mkdir -p "$WORKDIR/dist/dist"
   cp "$ASSETS_DIR/PCL.Swift-$VERSION-arm64.zip" "$WORKDIR/dist/dist/"
   cp "$ASSETS_DIR/PCL.Swift-$VERSION-x86_64.zip" "$WORKDIR/dist/dist/"
+  for arch in arm64 x86_64; do
+    dmg="$ASSETS_DIR/PCL.Swift-$VERSION-$arch.dmg"
+    if [ -f "$dmg" ]; then
+      cp "$dmg" "$WORKDIR/dist/dist/"
+    else
+      echo "缺少 $dmg，本次清单不含 DMG" >&2
+    fi
+  done
 fi
 
 # 头像与更新日志：这两类资源不需要跟着发版走（客户端会自己刷新），
@@ -109,6 +118,7 @@ if [ "$ASSETS_ONLY" != "1" ]; then
     --base-url "$API_BASE" \
     --mirror-base "$RAW_BASE" \
     --github-base "$GITHUB_BASE" \
+    --blob-base "https://raw.gitcode.com/$DIST_OWNER/$DIST_REPO/blobs" \
     --notes-url "https://github.com/LakelightLily-Studio/PCL.Swift/releases/tag/$TAG" \
     --summary "$SUMMARY" \
     --history "$WORKDIR/dist/channels/stable.json"
