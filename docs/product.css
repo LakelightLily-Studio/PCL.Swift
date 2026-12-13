@@ -254,9 +254,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   transition: background-color .35s;
 }
 .launcher .product-hero {
-  background:
-    radial-gradient(ellipse 52% 46% at 74% 46%, var(--ps-c6), transparent 72%),
-    radial-gradient(ellipse 74% 62% at 68% 38%, var(--ps-c7), transparent 76%);
+  background: none;
 }
 .launcher .hero-copy h1 { font-size: clamp(56px, 5.5vw, 86px); letter-spacing: -.025em; }
 .launcher .hero-copy p { color: var(--ps-text); }
