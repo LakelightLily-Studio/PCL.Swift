@@ -118,7 +118,7 @@ jobs:
             rm -rf "dmg-$arch" && mkdir "dmg-$arch"
             ditto "$app" "dmg-$arch/PCL.Swift.app"
             ditto Packaging/DS_Store "dmg-$arch/.DS_Store"
-            ln -s /Applications "dmg-$arch/将左边的 App 拖至此处"
+            ln -s /Applications "dmg-$arch/Applications"
             mkdir -p "dmg-$arch/.background"
             cp Packaging/background.png "dmg-$arch/.background/background.png"
             cp Packaging/background@2x.png "dmg-$arch/.background/background@2x.png"
