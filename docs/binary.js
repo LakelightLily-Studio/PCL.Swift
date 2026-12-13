@@ -452,50 +452,87 @@
     }
   }, { threshold: [0, .2] }).observe(about);
 
-  // ---------- 贡献者：实时读 GitHub，接口不可用时退回本地快照 ----------
-  const wall = document.getElementById('contributors-wall');
-  const contributorsMeta = document.getElementById('contributors-meta');
-  const contributorSnapshot = ['AnemoFlower', 'functy23', 'functy', 'YiZhiMCQiu', 'wunanc', 'yuanmua'];
-  function renderContributors(list, live) {
-    wall.textContent = '';
-    for (const person of list) {
-      const link = document.createElement('a');
-      link.className = 'contributor';
-      link.href = person.html_url || `https://github.com/${person.login}`;
-      link.setAttribute('role', 'listitem');
-      link.title = person.contributions ? `${person.login} · ${person.contributions} 次提交` : person.login;
-      const avatar = document.createElement('img');
-      avatar.src = person.avatar_url
-        ? person.avatar_url + (person.avatar_url.includes('?') ? '&' : '?') + 's=96'
-        : `https://github.com/${person.login}.png?size=96`;
-      avatar.alt = '';
-      avatar.loading = 'lazy';
-      avatar.width = 48;
-      avatar.height = 48;
-      const name = document.createElement('span');
-      name.textContent = person.login;
-      link.append(avatar, name);
-      wall.append(link);
-    }
-    contributorsMeta.textContent = live
-      ? `${list.length} 位贡献者 · 列表实时来自 GitHub`
-      : `${list.length} 位贡献者 · GitHub 接口暂不可用，展示本地快照`;
-  }
-  fetch('https://api.github.com/repos/LakelightLily-Studio/PCL.Swift/contributors?per_page=100')
-    .then(response => {
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json();
-    })
-    .then(list => renderContributors(list.filter(person => person.type !== 'Bot' && !person.login.endsWith('[bot]')), true))
-    .catch(() => renderContributors(contributorSnapshot.map(login => ({ login })), false));
-
-  const tailSections = [document.getElementById('contributors'), document.getElementById('thanks')];
+  const tailSections = [document.getElementById('members'), document.getElementById('thanks')];
   const tailObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
       entry.target.classList.toggle('is-visible', reducedMotion.matches || entry.intersectionRatio >= .15);
     }
   }, { threshold: [0, .15] });
   for (const section of tailSections) tailObserver.observe(section);
+
+  // ---------- 核心成员：只认 GitHub 组织公开标记的成员，不按项目提交推断 ----------
+  const memberGrid = document.getElementById('member-grid');
+  const membersMeta = document.getElementById('members-meta');
+  const membersEmpty = document.getElementById('members-empty');
+  const membersEmptyText = document.getElementById('members-empty-text');
+  const memberLinks = document.getElementById('member-links');
+  const ORG_CACHE = 'lakelight-org-members';
+  function memberCard(person) {
+    const link = document.createElement('a');
+    link.className = 'member';
+    link.href = person.html_url || `https://github.com/${person.login}`;
+    const avatar = document.createElement('img');
+    avatar.src = person.avatar_url || `https://github.com/${person.login}.png?size=160`;
+    avatar.alt = '';
+    avatar.width = 72;
+    avatar.height = 72;
+    avatar.addEventListener('error', () => {
+      if (avatar.dataset.retry) {
+        avatar.remove();
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = person.login.charAt(0).toUpperCase();
+        link.prepend(letter);
+        return;
+      }
+      avatar.dataset.retry = '1';
+      avatar.src = `https://github.com/${person.login}.png?size=160`;
+    });
+    const name = document.createElement('strong');
+    name.textContent = person.login;
+    const handle = document.createElement('span');
+    handle.className = 'handle';
+    handle.textContent = '@' + person.login;
+    const role = document.createElement('p');
+    role.textContent = 'LakelightLily Studio 组织成员';
+    link.append(avatar, name, handle, role);
+    return link;
+  }
+  function showMembers(list) {
+    memberGrid.textContent = '';
+    for (const person of list) memberGrid.append(memberCard(person));
+    memberGrid.hidden = list.length === 0;
+    membersEmpty.hidden = list.length > 0;
+    memberLinks.hidden = list.length === 0;
+    membersMeta.textContent = `${list.length} 位组织成员 · 名单来自 GitHub 组织公开标记`;
+  }
+  function showMembersEmpty(reason) {
+    memberGrid.hidden = true;
+    membersEmpty.hidden = false;
+    memberLinks.hidden = true;
+    membersEmptyText.textContent = reason === 'unreachable'
+      ? 'GitHub 接口暂不可达，成员名单以组织页为准。'
+      : 'GitHub 组织尚未公开成员名单；成员关系设为私密时不会出现在这里。';
+    membersMeta.textContent = reason === 'unreachable' ? '组织成员 · 暂无法同步' : '组织成员 · 名单未公开';
+  }
+  async function loadMembers() {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(ORG_CACHE)); } catch { cached = null; }
+    if (cached && Array.isArray(cached.list) && cached.list.length) showMembers(cached.list);
+    try {
+      const response = await fetch('https://api.github.com/orgs/LakelightLily-Studio/members?per_page=100');
+      if (response.ok) {
+        const list = await response.json();
+        try { localStorage.setItem(ORG_CACHE, JSON.stringify({ t: Date.now(), list })); } catch { /* 隐私模式忽略 */ }
+        if (list.length) showMembers(list);
+        else showMembersEmpty('private');
+        return;
+      }
+    } catch { /* 落到缓存或空态 */ }
+    if (cached && Array.isArray(cached.list) && cached.list.length) showMembers(cached.list);
+    else showMembersEmpty('unreachable');
+  }
+  loadMembers();
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pageshow', () => {
