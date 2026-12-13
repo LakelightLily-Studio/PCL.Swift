@@ -4,7 +4,8 @@
 旧文件是从 PCL.Mac 时代带过来的：图标坐标挂在 PCL.Mac.app 上、背景 alias 指向
 PCL.Mac 卷（还嵌着上游生成器的磁盘映像 alias），CI 改名成 PCL.Swift 后全部失效。
 这里解码旧 alias、只改卷名与碳路径、去掉嵌套映像引用，再纯内存写出新 DS_Store，
-不挂载任何卷、不开 Finder。
+不挂载任何卷、不开 Finder。背景改用设计稿（Packaging/background.png，660×385），
+窗口与图标坐标按设计稿的两个白色放置区对齐。
 
 依赖：pip install ds_store mac_alias。
 用法：python3 Scripts/render-dmg-dsstore.py
@@ -24,9 +25,9 @@ PACKAGING = ROOT / "Packaging"
 VOLUME = "PCL.Swift"
 APP_NAME = "PCL.Swift.app"
 ALIAS_NAME = "将左边的 App 拖至此处"
-WINDOW_BOUNDS = "{{10, 516}, {580, 380}}"
-APP_POSITION = (140, 135)
-ALIAS_POSITION = (420, 135)
+WINDOW_BOUNDS = "{{10, 516}, {660, 385}}"
+APP_POSITION = (144, 210)
+ALIAS_POSITION = (488, 210)
 
 
 def background_alias():
