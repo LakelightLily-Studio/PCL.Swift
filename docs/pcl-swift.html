@@ -4,15 +4,165 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PCL.Swift · Lakelight Lily</title>
+  <meta name="description" content="PCL.Swift 是湖光铃兰维护的非官方 PCL macOS 重构版。为 Minecraft 安装模组、管理独立实例、导出整合包，支持 Apple 芯片和 Intel Mac。">
   <link rel="icon" href="assets/pcl-swift.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="product.css">
+  <script src="product.js" defer></script>
 </head>
-<body class="placeholder">
+<body class="product-page launcher" id="top">
+  <header>
+    <nav class="wrap" aria-label="主导航">
+      <a class="studio" href="index.html" aria-label="湖光铃兰首页">
+        <img src="assets/studio.png" width="40" height="40" alt="">Lakelight Lily
+      </a>
+      <a href="#top" aria-current="page">PCL.Swift</a>
+      <a href="betterfi.html">BetterFI</a>
+      <a href="index.html#about">关于我们</a>
+      <a href="https://github.com/LakelightLily-Studio/PCL.Swift" class="external">GitHub</a>
+    </nav>
+  </header>
   <main>
-    <img src="assets/pcl-swift.png" width="140" height="140" alt="">
-    <h1>PCL.Swift</h1>
-    <p>项目页面正在准备中。</p>
-    <a href="index.html#projects">返回当前项目</a>
+    <section class="product-hero" aria-labelledby="product-title">
+      <div class="product-width hero-layout">
+        <div class="hero-copy">
+          <img class="app-icon" src="assets/pcl-swift.png" width="112" height="112" alt="">
+          <h1 id="product-title">PCL.Swift</h1>
+          <p>为 Mac 打造的 Minecraft 启动器</p>
+          <div class="actions">
+            <a class="primary" href="#download">下载 Mac 版</a>
+            <a class="more" href="#features">探索功能</a>
+          </div>
+          <small>macOS 12.0 起 · Apple 芯片和 Intel 处理器</small>
+        </div>
+        <a class="window-shot" href="assets/pcl-window.png" aria-label="放大查看 PCL.Swift 的模组下载界面">
+          <img src="assets/pcl-window.png" width="2224" height="1380" fetchpriority="high" alt="PCL.Swift 的模组下载页，显示 Fabric API、Sodium 和 Iris 等搜索结果">
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap chapter" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">从原版生存，<br>到上百个模组的整合包。</h2>
+      <div class="highlights">
+        <article>
+          <h3>按版本挑模组</h3>
+          <p>安装原版游戏，或选用 Forge、NeoForge、Fabric。按游戏版本和加载器筛选 Modrinth 与 CurseForge 上的资源，还能批量更新模组、资源包和光影。</p>
+        </article>
+        <article>
+          <h3>每个实例，单独设置</h3>
+          <p>把生存存档和模组测试分开，为每个实例指定 Java 和启动参数。选择自动分配内存时，启动器会参考可用内存和模组数量。</p>
+        </article>
+        <article>
+          <h3>把整合包发给朋友</h3>
+          <p>将配好的实例导出为 <bdi>.mrpack</bdi> 文件，分享模组、资源包、光影和配置。存档、日志和截图留在自己的 Mac 上。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap chapter showcase" aria-labelledby="themes-title">
+      <div class="showcase-copy">
+        <h2 id="themes-title">挑个喜欢的颜色。</h2>
+        <p>从 14 套预设里选一种，看看标题栏、选中项和窗口底色如何一起变化。在启动器的「设置 → 个性化」里，你还可以自定义颜色和背景图片。</p>
+        <fieldset class="themes">
+          <legend>主题预览 <output id="theme-name">主题橙</output></legend>
+          <div class="swatches"></div>
+        </fieldset>
+      </div>
+      <div class="demo theme-demo">
+        <div class="pcl-frame" id="pcl-frame">
+          <div class="pcl-titlebar">
+            <div class="traffic"><i></i><i></i></div>
+            <b>PCL</b><small>Swift</small>
+            <div class="page-tabs">
+              <button class="active" aria-current="page" aria-label="启动"><svg viewBox="0 0 140 140" aria-hidden="true"><path d="M22 135 123 70 22 5v130Z"/></svg>启动</button>
+              <button aria-label="下载"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>下载</button>
+              <button aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2m10-10 2-2"/></svg>设置</button>
+              <button aria-label="更多"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>更多</button>
+            </div>
+          </div>
+          <div class="pcl-body">
+            <aside class="launch-sidebar">
+              <div class="account"><img src="assets/studio.png" width="48" height="48" alt=""><strong>Lily</strong><small>离线账号</small></div>
+              <div class="launch-buttons">
+                <button class="launch">启动游戏<small>生存世界</small></button>
+                <button>版本选择</button><button>版本设置</button>
+              </div>
+            </aside>
+            <div class="instance-page">
+              <section class="pcl-card directory-card">
+                <h4>当前目录：默认目录</h4>
+                <div class="card-content">
+                  <div class="setting-row"><span>路径</span><code>~/Library/Application Support/PCL.Swift/Instances</code></div>
+                  <div class="setting-row"><span>实例数</span><b>3</b></div>
+                  <div class="card-actions"><button>打开文件夹</button><button>更改显示名称</button><button class="danger">移除目录</button></div>
+                </div>
+              </section>
+              <section class="pcl-card instances-card">
+                <button class="card-heading" type="button" aria-expanded="true">常规实例<span class="fold"></span></button>
+                <div class="card-content">
+                  <button class="pcl-list-item selected">
+                    <span class="selection"></span>
+                    <img src="assets/pcl-grass.png" width="36" height="36" alt="">
+                    <span><strong>生存世界</strong><small>1.21.4</small></span>
+                  </button>
+                  <button class="pcl-list-item">
+                    <img src="assets/pcl-fabric.png" width="36" height="36" alt="">
+                    <span><strong>模组工坊</strong><small>1.20.1 · Fabric</small></span>
+                  </button>
+                  <button class="pcl-list-item">
+                    <img src="assets/crafting_table.png" width="36" height="36" alt="">
+                    <span><strong>红石试验场</strong><small>1.20.1 · Forge</small></span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <label class="appearance"><input type="checkbox" id="dark-theme">深色外观</label>
+      </div>
+    </section>
+
+    <section class="wrap chapter download" id="download" aria-labelledby="download-title">
+      <div>
+        <h2 id="download-title">下载 PCL.Swift</h2>
+        <p>v2.2.2 · 需要 macOS 12.0 或更高版本</p>
+        <div class="packages">
+          <a href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/download/v2.2.2/PCL.Swift-2.2.2-arm64.dmg" aria-label="下载 Apple 芯片版 PCL.Swift DMG">
+            Apple 芯片<small>arm64 · DMG</small>
+          </a>
+          <a href="https://github.com/LakelightLily-Studio/PCL.Swift/releases/download/v2.2.2/PCL.Swift-2.2.2-x86_64.dmg" aria-label="下载 Intel 版 PCL.Swift DMG">
+            Intel 处理器<small>x86_64 · DMG</small>
+          </a>
+        </div>
+        <a class="external" href="https://github.com/LakelightLily-Studio/PCL.Swift/releases">所有版本和 ZIP 安装包</a>
+      </div>
+      <div class="guide">
+        <h3>初次使用</h3>
+        <details open>
+          <summary>我的 Mac 该选哪个版本？</summary>
+          <p>打开屏幕左上角的苹果菜单，选择「关于本机」。如果「芯片」一栏写着 Apple M 系列，选 Apple 芯片版。如果「处理器」一栏写着 Intel，选 Intel 版。</p>
+        </details>
+        <details>
+          <summary>如何安装并登录？</summary>
+          <p>打开 DMG，把 PCL.Swift 拖进「应用程序」。第一次打开时，在设置向导中选择账号类型。使用微软账号时，按提示在浏览器中输入设备码并完成授权。</p>
+        </details>
+        <details>
+          <summary>在哪里设置 Java？</summary>
+          <p>向导会扫描常见的 Java 安装位置。安装新运行时后点「重新检测」。需要为某个版本单独指定 Java 时，打开它的实例设置，其他版本继续使用全局默认值。</p>
+        </details>
+      </div>
+    </section>
   </main>
+  <footer class="wrap">
+    <div class="credits">
+      <p>PCL.Swift 是龙腾猫跃开发的 <a href="https://github.com/Meloong-Git/PCL">Plain Craft Launcher</a> 的非官方 macOS 重构版。湖光铃兰基于 <a href="https://github.com/CylorineStudio/PCL.Mac.Refactor">PCL.Mac.Refactor</a> 1.1.1 独立维护本项目。</p>
+    </div>
+    <div class="footer-links">
+      <span>© 2026 LakelightLily Studio</span>
+      <a href="index.html#projects">返回当前项目</a>
+      <a href="https://github.com/LakelightLily-Studio/PCL.Swift">源代码</a>
+      <a href="https://github.com/LakelightLily-Studio/PCL.Swift/issues">问题反馈</a>
+    </div>
+  </footer>
 </body>
 </html>
