@@ -4,11 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BetterFI · Lakelight Lily</title>
-  <meta name="description" content="BetterFI 是适用于 PlayCover 原神的 macOS 辅助工具。自动识别拾取提示，支持黑白名单和自定义规则。">
+  <meta name="description" content="BetterFI 是给 PlayCover 版《原神》用的 macOS 辅助工具，自动识别拾取提示，支持黑白名单和自定义规则。">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/betterfi.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="product.css">
   <link rel="stylesheet" href="betterfi.css">
+  <link rel="preload" as="image" href="assets/betterfi-window.webp">
+  <link rel="prefetch" href="pcl-swift.html">
   <script src="product.js" defer></script>
   <script src="betterfi.js" defer></script>
 </head>
@@ -44,7 +47,7 @@
     </section>
 
     <section class="wrap chapter" id="features" aria-labelledby="features-title">
-      <p class="eyebrow">PLAYCOVER · 原神</p>
+      <p class="eyebrow">自动拾取</p>
       <h2 id="features-title">该按的按，<br>不该碰的不碰。</h2>
       <div class="fi-features">
         <article>
@@ -63,13 +66,13 @@
           <span class="feature-status">预览版已验证</span>
           <div class="capture-bars" aria-hidden="true"><i></i><i></i><i></i></div>
           <h3>先看清，再操作</h3>
-          <p>ScreenCaptureKit 捕获游戏窗口，启动页可单独预览画面和实际像素。选择捕获窗口后，游戏可以位于 BetterFI 后方。</p>
+          <p>ScreenCaptureKit 捕获游戏窗口，启动页能单独预览画面和实际像素。选好捕获窗口后，游戏压在 BetterFI 后面也行。</p>
         </article>
         <article>
           <span class="feature-status">边界保护</span>
           <div class="shield-mark" aria-hidden="true"><i></i></div>
           <h3>不会擅自切回游戏</h3>
-          <p>自动拾取只在你正在游戏前台时工作。移动、切到其他应用或窗口暂不可用时暂停，恢复后再从新画面继续。</p>
+          <p>自动拾取只在原神在前台时工作。移动、切到其他应用或窗口暂不可用时暂停，恢复后从新画面继续。</p>
         </article>
         <article>
           <span class="feature-status">失败即停止</span>
@@ -80,14 +83,14 @@
         <article>
           <span class="feature-status">仓库进展</span>
           <div class="story-mark" aria-hidden="true"><i></i><i></i><i></i></div>
-          <h3>从拾取走向更多任务</h3>
-          <p>自动剧情、快速传送、地图追踪、自动战斗与千音雅集正在逐项移植和实机验证，进度会按验证结果公开。</p>
+          <h3>后面还有一串任务</h3>
+          <p>自动剧情、快速传送、地图追踪、自动战斗和千音雅集在逐项移植、逐项实机验证，验证到哪一步就公开到哪一步。</p>
         </article>
       </div>
     </section>
 
     <section class="wrap chapter fi-pipeline" aria-labelledby="pipeline-title">
-      <p class="eyebrow">NATIVE PIPELINE · 从画面到按键</p>
+      <p class="eyebrow">从画面到按键</p>
       <h2 id="pipeline-title">每一步都看得见，<br>也停得下来。</h2>
       <div class="pipeline-track">
         <article><span>01</span><h3>捕获</h3><p>ScreenCaptureKit 直接读取 PlayCover 的游戏窗口，不要求把 BetterFI 放在最前面。</p></article>
@@ -104,9 +107,9 @@
 
     <section class="wrap chapter filter-lab" id="rules" aria-labelledby="rules-title">
       <div class="lab-copy">
-        <p class="eyebrow">INTERACTIVE · 拾取规则</p>
+        <p class="eyebrow">动手试试</p>
         <h2 id="rules-title">试一试名单优先级。</h2>
-        <p>下方按钮按 <code>PickNameFilter.swift</code> 的判断顺序工作。切换模式、修改关键词，再点一件物品查看结果。</p>
+        <p>这个演示照 <code>PickNameFilter.swift</code> 的判断顺序工作。切换模式、改关键词，再点一件物品看结果。</p>
         <div class="sample-items" role="group" aria-label="模拟识别到的物品">
           <button type="button" data-item="铁块">铁块</button>
           <button type="button" data-item="薄荷">薄荷</button>
@@ -148,9 +151,9 @@
     </section>
 
     <section class="wrap chapter roadmap" aria-labelledby="roadmap-title">
-      <p class="eyebrow">DEVELOPMENT · 仓库进度</p>
+      <p class="eyebrow">仓库进度</p>
       <h2 id="roadmap-title">从自动拾取开始。</h2>
-      <p class="roadmap-intro">当前公开预览版 <b>v0.1.0</b> 已全量验证自动拾取。下面是仓库中的后续能力，发布包中的可用范围仍以 Release 说明为准。</p>
+      <p class="roadmap-intro">公开预览版 <b>v0.1.0</b> 的自动拾取已全量验证。下面这些是仓库里在做的事，发布包里能用哪些，仍以 Release 说明为准。</p>
       <div class="status-grid">
         <article class="verified"><span>已实机验证</span><h3>自动拾取</h3><p>F／E／G 提示、黑白名单、自定义过滤，以及跳过对话和设置图标。</p></article>
         <article class="verified"><span>已实机验证</span><h3>千音雅集 · 单曲</h3><p>当前记录场景完成整首演奏；不同窗口比例和谱面主题仍需分别确认。</p></article>
@@ -162,7 +165,7 @@
 
     <section class="wrap chapter download fi-download" id="download" aria-labelledby="download-title">
       <div>
-        <p class="eyebrow">PREVIEW · v0.1.0</p>
+        <p class="eyebrow">预览版 · v0.1.0</p>
         <h2 id="download-title">开始试用 BetterFI</h2>
         <p>需要 Apple 芯片 Mac、macOS 14 或更新版本，以及通过 PlayCover 安装的《原神》。</p>
         <div class="packages">
@@ -176,7 +179,7 @@
         <h3>首次运行</h3>
         <details open>
           <summary>授予系统权限</summary>
-          <p>把 BetterFI 放进「应用程序」，首次打开时在「系统设置 → 隐私与安全性」授予屏幕录制与辅助功能权限。当前预览包未公证，系统阻止时请在确认来源后选择「仍要打开」。</p>
+          <p>把 BetterFI 放进「应用程序」，首次打开时在「系统设置 → 隐私与安全性」授予屏幕录制与辅助功能权限。预览包没做公证，被系统拦下时，确认来源后选「仍要打开」。</p>
         </details>
         <details>
           <summary>连接 PlayCover 游戏窗口</summary>

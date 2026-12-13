@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PCL.Swift · Lakelight Lily</title>
   <meta name="description" content="PCL.Swift 是湖光铃兰维护的非官方 PCL macOS 重构版。为 Minecraft 安装模组、管理独立实例、导出整合包，支持 Apple 芯片和 Intel Mac。">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/pcl-swift.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="product.css">
+  <link rel="preload" as="image" href="assets/pcl-window.png">
+  <link rel="prefetch" href="betterfi.html">
   <script src="product.js" defer></script>
 </head>
 <body class="product-page launcher" id="top">
@@ -27,12 +30,12 @@
       <div class="product-width hero-layout">
         <div class="hero-copy">
           <img class="app-icon" src="assets/pcl-swift.png" width="112" height="112" alt="">
-          <p class="product-kicker">熟悉的 PCL，为 macOS 重新实现</p>
+          <p class="product-kicker">还是那个 PCL，这回跑在 Mac 上</p>
           <h1 id="product-title">PCL.Swift</h1>
-          <p>保留 PCL 原版的页面结构与操作逻辑，<br>在 Mac 上重新写好每一个控件。</p>
+          <p>页面结构和操作逻辑照搬 PCL 原版，<br>控件用 macOS 原生重写。</p>
           <div class="actions">
             <a class="primary" href="#download">下载 Mac 版</a>
-            <a class="more" href="#features">探索功能</a>
+            <a class="more" href="#features">看看功能</a>
           </div>
           <small>macOS 12.0 起 · Apple 芯片和 Intel 处理器</small>
         </div>
@@ -43,18 +46,18 @@
     </section>
 
     <section class="wrap chapter" id="features" aria-labelledby="features-title">
-      <p class="eyebrow">PCL EXPERIENCE · macOS</p>
-      <h2 id="features-title">和 PCL 原版一致的体验，<br>从第一次点击开始。</h2>
+      <p class="eyebrow">它能做什么</p>
+      <h2 id="features-title">原版怎么用，<br>这里就怎么用。</h2>
       <div class="highlights">
         <article>
           <span class="feature-index">01</span>
           <h3>就是熟悉的 PCL</h3>
-          <p>沿用 PCL2 的侧边栏、卡片层级、页面进入与退场顺序、标题栏切换和任务提示。换到 Mac 后，常用入口还在原来熟悉的位置。</p>
+          <p>侧边栏、卡片层级、页面进退场顺序、标题栏切换和任务提示都沿用 PCL2。常用入口还在原来的位置，肌肉记忆不用改。</p>
         </article>
         <article>
           <span class="feature-index">02</span>
-          <h3>所有安装方式</h3>
-          <p>安装原版游戏、Forge、NeoForge 与 Fabric。版本列表、加载器选项和安装步骤按 PCL2 的习惯组织。</p>
+          <h3>常见的都能装</h3>
+          <p>原版、Forge、NeoForge、Fabric 都能装。版本列表、加载器选项和安装步骤按 PCL2 的习惯来。</p>
         </article>
         <article>
           <span class="feature-index">03</span>
@@ -63,7 +66,7 @@
         </article>
         <article>
           <span class="feature-index">04</span>
-          <h3>社区资源，一处管理</h3>
+          <h3>找资源不用出启动器</h3>
           <p>从 Modrinth 和 CurseForge 搜索 Mod、资源包、光影与整合包，批量启用、禁用、删除或检测更新。</p>
         </article>
         <article>
@@ -74,7 +77,7 @@
         <article>
           <span class="feature-index">06</span>
           <h3>把整合包发给朋友</h3>
-          <p>将配好的实例导出为 <bdi>.mrpack</bdi>，也支持导入现有整合包。存档、日志和截图不会被一起打包。</p>
+          <p>把配好的实例导出为 <bdi>.mrpack</bdi>，也支持导入现有整合包。存档、日志和截图不会被一起打包。</p>
         </article>
       </div>
     </section>
@@ -82,9 +85,9 @@
     <section class="wrap chapter ps-compat" aria-labelledby="compat-title">
       <div class="ps-card ps-compat-card">
         <div>
-          <p class="eyebrow">NO RELEARNING</p>
+          <p class="eyebrow">PCL2 老用户</p>
           <h2 id="compat-title">从 PCL2 过来，<br>不需要重新学习。</h2>
-          <p>首页、资源搜索、版本设置与标题栏主 / 子页面的切换节奏都参照 PCL2。macOS 原生控件只替换外壳，保留相同的操作顺序。</p>
+          <p>首页、资源搜索、版本设置和标题栏主 / 子页面的切换节奏都参照 PCL2。macOS 原生控件只换外壳，操作顺序不变。</p>
         </div>
         <ul class="ps-feature-list">
           <li><span>主页</span><strong>支持 PCL2 本地与远程 XAML</strong></li>
@@ -98,7 +101,7 @@
     <section class="wrap chapter showcase" aria-labelledby="themes-title">
       <div class="showcase-copy">
         <h2 id="themes-title">挑个喜欢的颜色。</h2>
-        <p>从 14 套预设里选一种，看看标题栏、选中项和窗口底色如何一起变化。在启动器的「设置 → 个性化」里，你还可以自定义颜色和背景图片。</p>
+        <p>从 14 套预设里选一种，标题栏、选中项和窗口底色会跟着一起变。启动器的「设置 → 个性化」里还能自定义颜色和背景图片。</p>
         <fieldset class="themes">
           <legend>主题预览 <output id="theme-name">主题橙</output></legend>
           <div class="swatches"></div>
@@ -122,7 +125,6 @@
             </div>
           </div>
         </div>
-        <label class="appearance"><input type="checkbox" id="dark-theme">深色外观</label>
       </div>
     </section>
 
