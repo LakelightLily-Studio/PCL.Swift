@@ -6,10 +6,10 @@
       '0056ae', '0061c1', '0076cc', '008adb', '009be4', '08b1ec', '4dcdf8', 'f5ffff'],
     pcl: ['a12317', 'ab2716', 'c03119', 'ce3615', 'de3812', 'ed4a0d', 'ed580a', 'e65d06',
       'f36700', 'fc7100', 'ff8100', 'ff9100', 'ff9c00', 'ffb221', 'ffbe35', 'fffdf7',
-      '7a7983', '868691', '918e92', '9c9da3', 'a6a8b1', 'b5b7c4', 'c1c6d1', 'ffd9b8'],
+      '7a7983', '868691', '918e92', '9c9da3', 'a6a8b1', 'b5b7c4', 'c1c6d1'],
     better: ['aa640d', 'b87513', 'c37b14', 'cb8517', 'd5891a', 'dd8a25', 'e08c37', 'e38843',
       'e37f54', 'e6755e', 'e7736e', 'e86f80', 'e8698d', 'dc5983', 'ca5280', 'fffaf7',
-      '684e96', '8b60af', '956ac6', 'a083da', 'ad91e8', 'd5c1f3', 'e9d6ff'],
+      '684e96', '8b60af', '956ac6', 'a083da', 'ad91e8', 'd5c1f3'],
   };
   const width = 620;
   const height = 600;
@@ -284,158 +284,54 @@
     requestRender();
   }
 
-  // ---------- 第二幕：卡片展开，图标由整页两侧飞入的粒子拼成 ----------
+  // ---------- 第二幕：卡片展开，图标自然显现 ----------
   const projects = document.getElementById('projects');
-  const pcanvas = projects.querySelector('.deck-emblem');
-  const pctx = pcanvas.getContext('2d');
   const pvisual = projects.querySelector('.visual');
   const deck = projects.querySelector('.deck');
   const cards = Array.from(deck.querySelectorAll('.card'), (link, i) => ({
     link,
-    icon: link.querySelector('.icon'),
     direction: i === 0 ? -1 : 1,
-    mark: binaryMarks.findIndex(mark => link.classList.contains(mark.name)),
   }));
-  const revealDuration = 1800;
-  let projW = 0;
-  let projH = 0;
+  const revealDuration = 1500;
   let visW = 0;
-  let visH = 0;
-  let projScale = 1;
-  let projX = 0;
-  let projY = 0;
-  let projectParticles = null;
   let running = false;
   let elapsed = 0;
   let lastTick = 0;
   let pframe = 0;
 
-  // 卡片和数字使用同一个旋转中心。角度与半径共同决定扇形展开时图标的实时落点。
+  // 卡片从同一支点向两侧扇形展开，末尾一次轻微回弹落定。
   function cardGeometry(card, progress) {
-    const stagger = card.direction > 0 ? .045 : 0;
-    const enter = smooth((progress - .24 - stagger) / .45);
-    const open = smooth((progress - .32 - stagger) / .43);
-    const settle = .07 * Math.sin(Math.PI * smooth((progress - .65 - stagger) / .21));
+    const stagger = card.direction > 0 ? .05 : 0;
+    const enter = smooth((progress - .1 - stagger) / .5);
+    const open = smooth((progress - .2 - stagger) / .46);
+    const settle = .06 * Math.sin(Math.PI * smooth((progress - .62 - stagger) / .24));
     const angle = card.direction * .235 * (open + settle);
-    const sin = Math.sin(angle);
-    const cos = Math.cos(angle);
-    const scale = .76 + .24 * enter + settle * .3;
-    const x = width * .92 * sin;
-    const y = height * (.24 * (1 - enter) - .035) + width * .92 * (1 - cos);
-    return { angle, sin, cos, scale, x, y, enter, stagger };
+    const scale = .78 + .22 * enter + settle * .3;
+    const x = width * .92 * Math.sin(angle);
+    const y = height * (.22 * (1 - enter) - .035) + width * .92 * (1 - Math.cos(angle));
+    return { angle, scale, x, y, enter, stagger };
   }
 
   function arrange(card, progress) {
     const { angle, scale, x, y, enter, stagger } = cardGeometry(card, progress);
     card.link.style.transform = `translate(-50%, -50%) translate(${x * 100 / card.width}%, ${y * 100 / card.height}%) rotate(${angle}rad) scale(${scale})`;
     card.link.style.opacity = enter;
-    card.link.style.setProperty('--caption', smooth((progress - .52 - stagger) / .22));
-    card.icon.style.opacity = smooth((progress - .86) / .11);
+    card.link.style.setProperty('--caption', smooth((progress - .46 - stagger) / .24));
   }
 
   function measureProjects() {
-    const sectionRect = projects.getBoundingClientRect();
-    const visualRect = pvisual.getBoundingClientRect();
-    projW = projects.clientWidth;
-    projH = projects.clientHeight;
-    visW = visualRect.width;
-    visH = visualRect.height;
-    projScale = visW / width;
-    projX = visualRect.left - sectionRect.left;
-    projY = visualRect.top - sectionRect.top;
-    const resolution = Math.min(window.devicePixelRatio || 1, 2);
-    pcanvas.width = Math.max(1, Math.round(projW * resolution));
-    pcanvas.height = Math.max(1, Math.round(projH * resolution));
-    pctx.setTransform(resolution, 0, 0, resolution, 0, 0);
+    visW = pvisual.getBoundingClientRect().width;
     const units = width / visW;
     for (const card of cards) {
       card.width = card.link.offsetWidth * units;
       card.height = card.link.offsetHeight * units;
-      card.iconOffset = card.icon.offsetTop * units - card.height / 2;
-      card.iconSize = card.icon.offsetWidth * units;
     }
-    projectParticles = null;
-  }
-
-  // 620×600 逻辑坐标以 visual 左上角为原点，换算到整页画布的 CSS 像素。
-  function mapPoint(x, y) {
-    return [projX + x * projScale, projY + y * projScale];
-  }
-
-  // 粒子从整页左右两侧之外起飞，先横掠再落位，最后交棒给真实图标。
-  function buildProjectParticles() {
-    const dots = [];
-    const total = Math.max(...shapes.map(shape => shape.length));
-    for (let i = 0; i < total; i++) {
-      const card = cards[i % cards.length];
-      const shape = shapes[card.mark];
-      const destination = shape[Math.floor(i * shape.length / total)];
-      if (!destination) continue;
-      const geometry = cardGeometry(card, 1);
-      const scale = geometry.scale * card.iconSize / 440;
-      // 粒子落点要对准真实图标中心（卡片中心再沿旋转后的图标偏移），交棒时才不跳位。
-      const iconX = width / 2 + geometry.x - card.iconOffset * geometry.sin;
-      const iconY = height / 2 + geometry.y + card.iconOffset * geometry.cos;
-      const [targetX, targetY] = mapPoint(
-        iconX + scale * (destination.x * geometry.cos - destination.y * geometry.sin),
-        iconY + scale * (destination.x * geometry.sin + destination.y * geometry.cos),
-      );
-      const lineY = projY + iconY * projScale;
-      const fromLeft = card.direction < 0;
-      // 图标里的白色底在白纸卡片上会隐形，落位时换成各自的浅色晕，轮廓才读得出来。
-      const whiteInk = colors.indexOf(palettes[binaryMarks[card.mark].name][15]) * 48;
-      const tintInk = colors.indexOf(palettes[binaryMarks[card.mark].name].at(-1)) * 48;
-      dots.push({
-        card,
-        destination,
-        ink: destination.ink === whiteInk ? tintInk : destination.ink,
-        digit: i % 2,
-        size: scale * 1.35 * projScale,
-        targetX,
-        targetY,
-        lineY,
-        sourceX: fromLeft ? -60 - Math.random() * 320 : projW + 60 + Math.random() * 320,
-        sourceY: lineY + (Math.random() - .5) * 150,
-        delay: Math.random() * .08,
-        bend: (Math.random() - .5) * 22,
-      });
-    }
-    return dots;
-  }
-
-  function drawProjectParticles(progress) {
-    if (!projectParticles) projectParticles = buildProjectParticles();
-    for (const dot of projectParticles) {
-      const row = smooth((progress - .03 - dot.delay) / .34);
-      const horizontal = smooth((progress - .34 - dot.delay) / .18);
-      const vertical = smooth((progress - .52 - dot.delay * .5) / .34);
-      const arc = Math.sin(Math.PI * row) * dot.bend;
-      const x = dot.sourceX + (dot.targetX - dot.sourceX) * row;
-      const y = dot.sourceY + (dot.lineY - dot.sourceY) * row;
-      const stretchedX = 1 + horizontal * 1.55 * (1 - vertical * .72);
-      const stretchedY = 1 + Math.sin(Math.PI * vertical) * 2.5;
-      const finalFade = smooth((progress - .93) / .07);
-      pctx.globalAlpha = smooth(row * 2) * (1 - finalFade);
-      blit(
-        pctx,
-        (dot.digit + Math.floor(horizontal * 3)) % 2,
-        vertical > .5 ? dot.ink : (dot.card.direction < 0 ? 12 * 48 : 10 * 48),
-        x + arc,
-        y + (dot.targetY - dot.lineY) * vertical,
-        dot.size * (vertical > .5 ? .95 + .15 * vertical : 1),
-        stretchedX,
-        stretchedY,
-      );
-    }
-    pctx.globalAlpha = 1;
   }
 
   function finalizeProjects() {
     running = false;
     cancelAnimationFrame(pframe);
     pframe = 0;
-    pctx.clearRect(0, 0, projW, projH);
-    pcanvas.style.visibility = 'hidden';
     for (const card of cards) arrange(card, 1);
     projects.dataset.state = 'done';
     projects.classList.add('is-live');
@@ -445,9 +341,6 @@
     running = false;
     cancelAnimationFrame(pframe);
     pframe = 0;
-    projectParticles = null;
-    pctx.clearRect(0, 0, projW, projH);
-    pcanvas.style.visibility = 'hidden';
     projects.classList.remove('is-live');
     projects.dataset.state = 'idle';
   }
@@ -459,9 +352,7 @@
     lastTick = now;
     const progress = Math.min(1, elapsed / revealDuration);
     for (const card of cards) arrange(card, progress);
-    pctx.clearRect(0, 0, projW, projH);
     if (progress < 1) {
-      drawProjectParticles(progress);
       pframe = requestAnimationFrame(tick);
     } else {
       finalizeProjects();
@@ -480,7 +371,6 @@
     lastTick = performance.now();
     projects.dataset.state = 'playing';
     projects.classList.add('is-live');
-    pcanvas.style.visibility = 'visible';
     pframe = requestAnimationFrame(tick);
   }
 
@@ -493,12 +383,7 @@
   }
 
   new ResizeObserver(resizeEmblem).observe(canvas);
-  new ResizeObserver(() => {
-    measureProjects();
-    if (projects.dataset.state === 'done') {
-      pctx.clearRect(0, 0, projW, projH);
-    }
-  }).observe(projects);
+  new ResizeObserver(measureProjects).observe(projects);
   new ResizeObserver(() => {
     if (projects.dataset.state !== 'idle') measureProjects();
   }).observe(pvisual);

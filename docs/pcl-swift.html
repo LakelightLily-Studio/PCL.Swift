@@ -105,26 +105,23 @@
         </fieldset>
       </div>
       <div class="demo theme-demo">
-        <section class="pcl-card component-card instances-card" aria-labelledby="component-card-title">
-          <button class="card-heading" id="component-card-title" type="button" aria-expanded="true">
-            常规实例<span class="fold" aria-hidden="true"></span>
-          </button>
-          <div class="card-content">
-            <button class="pcl-list-item selected">
-              <span class="selection"></span>
-              <img src="assets/pcl-grass.png" width="36" height="36" alt="">
-              <span><strong>生存世界</strong><small>1.21.4</small></span>
-            </button>
-            <button class="pcl-list-item">
-              <img src="assets/pcl-fabric.png" width="36" height="36" alt="">
-              <span><strong>模组工坊</strong><small>1.20.1 · Fabric</small></span>
-            </button>
-            <button class="pcl-list-item">
-              <img src="assets/crafting_table.png" width="36" height="36" alt="">
-              <span><strong>红石试验场</strong><small>1.20.1 · Forge</small></span>
-            </button>
+        <div class="ps-window">
+          <div class="ps-titlebar" aria-hidden="true">
+            <span class="traffic"><i class="t-close"></i><i class="t-mini"></i></span>
           </div>
-        </section>
+          <div class="ps-body">
+            <button class="pcl-btn luck-btn" type="button" id="luck-btn">今日人品</button>
+          </div>
+          <div class="ps-msg" id="ps-msg" hidden>
+            <div class="ps-msg-box" role="dialog" aria-modal="true" aria-labelledby="ps-msg-title">
+              <h3 id="ps-msg-title"></h3>
+              <p id="ps-msg-content"></p>
+              <div class="ps-msg-actions">
+                <button class="pcl-btn" type="button" id="ps-msg-ok">确定</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <label class="appearance"><input type="checkbox" id="dark-theme">深色外观</label>
       </div>
     </section>
@@ -145,18 +142,32 @@
       </div>
       <div class="guide">
         <h3>初次使用</h3>
-        <details open>
-          <summary>我的 Mac 该选哪个版本？</summary>
-          <p>打开屏幕左上角的苹果菜单，选择「关于本机」。如果「芯片」一栏写着 Apple M 系列，选 Apple 芯片版。如果「处理器」一栏写着 Intel，选 Intel 版。</p>
-        </details>
-        <details>
-          <summary>如何安装并登录？</summary>
-          <p>打开 DMG，把 PCL.Swift 拖进「应用程序」。第一次打开时，在设置向导中选择账号类型。使用微软账号时，按提示在浏览器中输入设备码并完成授权。</p>
-        </details>
-        <details>
-          <summary>在哪里设置 Java？</summary>
-          <p>向导会扫描常见的 Java 安装位置。安装新运行时后点「重新检测」。需要为某个版本单独指定 Java 时，打开它的实例设置，其他版本继续使用全局默认值。</p>
-        </details>
+        <div class="guide-cards">
+          <section class="pcl-card component-card guide-card">
+            <button class="card-heading" type="button" aria-expanded="true">
+              我的 Mac 该选哪个版本？<span class="fold" aria-hidden="true"></span>
+            </button>
+            <div class="card-content">
+              <p>打开屏幕左上角的苹果菜单，选择「关于本机」。如果「芯片」一栏写着 Apple M 系列，选 Apple 芯片版。如果「处理器」一栏写着 Intel，选 Intel 版。</p>
+            </div>
+          </section>
+          <section class="pcl-card component-card guide-card folded">
+            <button class="card-heading" type="button" aria-expanded="false">
+              如何安装并登录？<span class="fold" aria-hidden="true"></span>
+            </button>
+            <div class="card-content">
+              <p>打开 DMG，把 PCL.Swift 拖进「应用程序」。第一次打开时，在设置向导中选择账号类型。使用微软账号时，按提示在浏览器中输入设备码并完成授权。</p>
+            </div>
+          </section>
+          <section class="pcl-card component-card guide-card folded">
+            <button class="card-heading" type="button" aria-expanded="false">
+              在哪里设置 Java？<span class="fold" aria-hidden="true"></span>
+            </button>
+            <div class="card-content">
+              <p>向导会扫描常见的 Java 安装位置。安装新运行时后点「重新检测」。需要为某个版本单独指定 Java 时，打开它的实例设置，其他版本继续使用全局默认值。</p>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
   </main>

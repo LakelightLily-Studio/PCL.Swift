@@ -163,34 +163,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   opacity: 1;
   transition: max-height .35s cubic-bezier(.3,.8,.2,1), padding .35s, opacity .2s;
 }
-.instances-card.folded .card-content { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
-.pcl-list-item {
-  position: relative;
-  display: flex; align-items: center;
-  width: 100%; min-height: 52px;
-  padding: 4px;
-  border: 0; border-radius: 4px;
-  color: var(--color1); background: transparent;
-  font: inherit; text-align: left; cursor: pointer;
-}
-.pcl-list-item::before {
-  content: ""; position: absolute; inset: 0;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--c2) 10%, transparent);
-  opacity: 0; transform: scale(.92);
-  transition: opacity .2s, transform .2s cubic-bezier(.18,.84,.3,1.2);
-}
-.pcl-list-item:hover::before { opacity: 1; transform: scale(1); }
-.pcl-list-item img { position: relative; width: 36px; height: 36px; object-fit: contain; margin-right: 6px; }
-.pcl-list-item > span:not(.selection) { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; font-size: 13px; line-height: 1.15; }
-.pcl-list-item strong { font-weight: 400; white-space: nowrap; }
-.pcl-list-item small { color: var(--gray3); font-size: 12px; white-space: nowrap; }
-.selection {
-  display: none; position: absolute; left: -8px; top: 50%;
-  width: 4px; height: 24px; transform: translateY(-50%);
-  border-radius: 0 2px 2px 0; background: var(--c3);
-}
-.pcl-list-item.selected .selection { display: block; }
+.component-card.folded .card-content { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
 .appearance {
   position: relative;
   display: inline-flex; gap: 9px; align-items: center;
@@ -292,7 +265,7 @@ html:has(.viewer[open]) { overflow: hidden; }
 .launcher .product-hero {
   background:
     radial-gradient(ellipse 62% 54% at 75% 50%, var(--ps-c6), transparent 70%),
-    linear-gradient(150deg, var(--ps-c8), var(--ps-c7));
+    linear-gradient(180deg, var(--ps-c8), var(--ps-c7) 52%, transparent 97%);
 }
 .launcher .hero-copy h1 { font-size: clamp(56px, 5.5vw, 86px); letter-spacing: -.025em; }
 .launcher .hero-copy p { color: var(--ps-text); }
@@ -320,11 +293,11 @@ html:has(.viewer[open]) { overflow: hidden; }
 .launcher .more:active { transform: scale(.85); }
 .launcher .more::after { color: currentColor; }
 .launcher .window-shot {
-  border: 1px solid color-mix(in srgb, var(--ps-text) 12%, transparent);
+  border: 0;
   border-radius: var(--mac-window-radius);
   overflow: hidden;
-  background: var(--ps-card);
-  box-shadow: 0 10px 35px -15px color-mix(in srgb, var(--ps-c2) 28%, transparent);
+  background: transparent;
+  box-shadow: 0 22px 50px -20px color-mix(in srgb, var(--ps-c2) 40%, transparent);
 }
 .launcher .window-shot img { border-radius: inherit; }
 .launcher .eyebrow {
@@ -431,9 +404,19 @@ html:has(.viewer[open]) { overflow: hidden; }
 .launcher .packages a:active { transform: scale(.96); }
 .launcher .packages a::after { color: var(--ps-c3); }
 .launcher .packages small { color: var(--ps-secondary); }
-.launcher .guide summary { margin-block: 4px; border-radius: 4px; transition: background .2s, color .2s; }
-.launcher .guide summary:hover { color: var(--ps-c2); background: color-mix(in srgb, var(--ps-c3) 15%, transparent); }
-.launcher .guide details { border-color: color-mix(in srgb, var(--ps-text) 13%, transparent); }
+/* 指南卡在主题演示之外，自带一份 PCL 卡片变量，不依赖 .theme-demo。 */
+.guide-cards {
+  --card: var(--ps-card);
+  --color1: var(--ps-text);
+  --c2: var(--ps-c2);
+  --c3: var(--ps-c3);
+  --c4: var(--ps-c4);
+  display: grid;
+  gap: 12px;
+}
+.guide-card .card-heading { font-weight: 600; }
+.guide-card .card-content { padding: 2px 18px 16px; }
+.guide-card .card-content p { margin: 0; color: var(--ps-secondary); font-size: 14px; line-height: 1.75; }
 .launcher footer { margin-top: 0; }
 @media (max-width: 900px) {
   .launcher .highlights { grid-template-columns: 1fr 1fr; }
@@ -443,4 +426,141 @@ html:has(.viewer[open]) { overflow: hidden; }
   .launcher .highlights { grid-template-columns: 1fr; }
   .launcher .hero-copy h1 { font-size: clamp(48px, 15vw, 68px); }
   .launcher .showcase, .launcher .download { margin-inline: 0; padding: 20px; }
+  .ps-body { min-height: 200px; padding: 22px; }
+}
+
+/* 自绘 PS 窗口：纯色标题栏只留红绿灯，内容区一枚「今日人品」。 */
+.launcher { --ps-red: #ff3b30; }
+.theme-demo[data-dark] { --ps-red: #ff453a; }
+.component-card { transition: box-shadow .09s ease, transform .3s cubic-bezier(.2,.8,.3,1); }
+.component-card:hover { transform: translateY(-2px); }
+.card-heading { transition: background-color .2s, color .2s; }
+.card-heading:hover { color: var(--c2); background: color-mix(in srgb, var(--c2) 7%, transparent); }
+.pcl-btn {
+  min-height: 34px;
+  padding: 5px 18px;
+  border: 1.2px solid var(--c2);
+  border-radius: 4px;
+  color: var(--c2);
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  font: 500 14px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  cursor: pointer;
+  transition: color .2s, background-color .2s, border-color .2s, transform .2s;
+}
+.pcl-btn:hover { color: var(--c3); border-color: var(--c3); background: color-mix(in srgb, var(--c3) 20%, transparent); }
+.pcl-btn:active { transform: scale(.85); }
+.ps-window {
+  position: relative;
+  width: min(100%, 560px);
+  border-radius: var(--mac-window-radius);
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--ps-c2) 45%, transparent), 0 2px 6px #00000014;
+  transition: transform .45s cubic-bezier(.2,.8,.3,1), box-shadow .45s;
+}
+.ps-window:hover { transform: translateY(-3px); }
+.ps-titlebar {
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--c3);
+  overflow: hidden;
+}
+.ps-titlebar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #ffffff2e, transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+.traffic { display: flex; gap: 8px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; position: relative; transition: transform .2s; }
+.traffic i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 9px/1 -apple-system, sans-serif;
+  color: #00000080;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.traffic .t-close { background: #ec6b5f; }
+.traffic .t-mini { background: #f4bf4f; }
+.traffic .t-close::after { content: "×"; }
+.traffic .t-mini::after { content: "−"; }
+.ps-titlebar:hover .traffic i { transform: scale(1.12); }
+.ps-titlebar:hover .traffic i::after { opacity: 1; }
+.ps-body { min-height: 250px; display: grid; place-items: center; padding: 30px; background: var(--bg); }
+.luck-btn { width: 120px; }
+.ps-msg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color1) 32%, transparent);
+}
+.ps-msg-box {
+  width: min(400px, 100%);
+  background: var(--card);
+  border-radius: 7px;
+  padding: 22px;
+  box-shadow: 0 18px 44px -14px color-mix(in srgb, var(--color1) 60%, transparent);
+  color: var(--color1);
+  text-align: left;
+}
+.ps-msg-box h3 {
+  margin: 0 0 13px;
+  padding: 0 7px 9px;
+  border-bottom: 2px solid currentColor;
+  color: var(--c2);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ps-msg.error .ps-msg-box h3 { color: var(--ps-red); }
+.ps-msg-box p { margin: 0; padding: 0 7px 17px; font-size: 14px; line-height: 1.75; white-space: pre-line; }
+.ps-msg-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.launcher .packages a { transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.launcher .packages a:hover { transform: translateY(-2px); }
+.launcher .appearance { transition: color .2s, border-color .2s, background-color .2s, transform .2s; }
+.launcher .appearance:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ps-card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes ps-rise { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes ps-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes ps-msg-in { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes ps-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ps-luck-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c3) 45%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+  @keyframes ps-sheen { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+  .chapter.revealed .highlights article { animation: ps-card-in .6s cubic-bezier(.18,.78,.28,1) backwards; }
+  .chapter.revealed .highlights article:nth-child(2) { animation-delay: .07s; }
+  .chapter.revealed .highlights article:nth-child(3) { animation-delay: .14s; }
+  .chapter.revealed .highlights article:nth-child(4) { animation-delay: .21s; }
+  .chapter.revealed .highlights article:nth-child(5) { animation-delay: .28s; }
+  .chapter.revealed .highlights article:nth-child(6) { animation-delay: .35s; }
+  .chapter.revealed .ps-compat-card,
+  .chapter.revealed .demo,
+  .chapter.revealed .guide-cards { animation: ps-rise .7s cubic-bezier(.18,.78,.28,1) backwards; }
+  .chapter.revealed .guide-card { animation: ps-card-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
+  .chapter.revealed .guide-card:nth-child(2) { animation-delay: .08s; }
+  .chapter.revealed .guide-card:nth-child(3) { animation-delay: .16s; }
+  .chapter.revealed .packages a { animation: ps-card-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
+  .chapter.revealed .packages a:nth-child(2) { animation-delay: .09s; }
+  .swatches input:checked { animation: ps-pop .35s cubic-bezier(.2,.9,.3,1.4); }
+  .theme-demo:hover .ps-titlebar::after { animation: ps-sheen 1.1s ease; }
+  .luck-btn.rolling { animation: ps-luck-ring .55s ease-out; }
+  .ps-msg:not([hidden]) { animation: ps-scrim-in .22s ease backwards; }
+  .ps-msg:not([hidden]) .ps-msg-box { animation: ps-msg-in .4s cubic-bezier(.2,.9,.28,1.18) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-page *, .product-page *::before, .product-page *::after { animation: none; }
 }
