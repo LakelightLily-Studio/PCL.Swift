@@ -159,3 +159,131 @@ kbd { min-width: 35px; height: 31px; display: grid; place-items: center; padding
   .better-hero h1 { font-size: 55px; }
   .better-hero .hero-copy p { font-size: 16px; }
 }
+
+/* BetterFI 的产品页控件使用 WPF-UI/Fluent 的颜色、6–8px 圆角和描边层级。 */
+.betterfi {
+  --fi-accent: #0067c0;
+  --fi-mica: #f3f3f3;
+  --fi-card: rgba(255, 255, 255, .72);
+  --fi-stroke: rgba(0, 0, 0, .09);
+  --fi-stroke-strong: rgba(0, 0, 0, .17);
+  background: var(--fi-mica);
+  color: rgba(0, 0, 0, .89);
+}
+.betterfi .better-hero { background: linear-gradient(143deg, #12151b 12%, #202630 58%, #171b23); }
+.betterfi .hero-copy h1 { font-size: clamp(56px, 5.7vw, 88px); letter-spacing: -.018em; }
+.betterfi .hero-copy .primary,
+.betterfi .hero-copy .more {
+  min-height: 34px;
+  padding: 4px 13px;
+  border-radius: 6px;
+  border: 1px solid #ffffff26;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: inset 0 1px #ffffff24;
+}
+.betterfi .hero-copy .primary { color: #111316; background: #60cdff; border-color: #91ddff; }
+.betterfi .hero-copy .primary:hover { background: #7bd8ff; }
+.betterfi .hero-copy .more { color: #fff; background: #ffffff0f; }
+.betterfi .hero-copy .more:hover { color: #fff; background: #ffffff19; }
+.betterfi .hero-copy .more::after { content: none; }
+.betterfi .chapter { padding-block: clamp(48px, 5.6vw, 82px); }
+.betterfi .chapter h2 { font-size: clamp(34px, 3.7vw, 54px); letter-spacing: -.033em; }
+.betterfi .eyebrow { color: #8b5d44; }
+.betterfi .fi-features { gap: 14px; margin-top: 32px; }
+.betterfi .fi-features article {
+  position: relative;
+  min-height: 250px;
+  padding: 21px;
+  border: 1px solid var(--fi-stroke);
+  border-radius: 8px;
+  background: var(--fi-card);
+  box-shadow: inset 0 1px #ffffffb3, 0 2px 5px -3px #0000002b;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background-color .18s, border-color .18s, box-shadow .18s, transform .18s;
+}
+.betterfi .fi-features article:hover {
+  background: rgba(255, 255, 255, .9);
+  border-color: var(--fi-stroke-strong);
+  box-shadow: inset 0 1px white, 0 6px 16px -10px #00000047;
+  transform: translateY(-2px);
+}
+.feature-status {
+  position: absolute; top: 16px; right: 16px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  color: #575757;
+  background: #00000008;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+.shield-mark, .scan-mark, .story-mark { height: 48px; display: flex; align-items: center; gap: 5px; margin-bottom: 12px; }
+.shield-mark i { width: 27px; height: 31px; border: 2px solid #637b94; border-radius: 12px 12px 15px 15px; background: #e9f2fa; clip-path: polygon(50% 0,100% 16%,92% 68%,50% 100%,8% 68%,0 16%); }
+.scan-mark i { display: block; width: 26px; height: 4px; border-radius: 4px; background: #7c63a4; }
+.scan-mark i:nth-child(1) { width: 46px; opacity: .5; }
+.scan-mark i:nth-child(2) { width: 37px; opacity: .75; }
+.story-mark i { display: block; width: 19px; height: 28px; border: 1px solid #8e7664; border-radius: 3px; background: linear-gradient(150deg,#fff,#f0e7df); box-shadow: 8px -4px 0 -2px #f9f5f1, 8px -4px 0 -1px #8e7664; }
+.story-mark i:nth-child(2) { box-shadow: none; }
+.story-mark i:nth-child(3) { box-shadow: none; }
+.fi-pipeline { position: relative; }
+.pipeline-track { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 32px; }
+.pipeline-track::before { content: ""; position: absolute; z-index: -1; top: 55px; left: 7%; right: 7%; height: 1px; background: #bfc3c7; }
+.pipeline-track article, .safety-notes article {
+  border: 1px solid var(--fi-stroke);
+  border-radius: 8px;
+  background: var(--fi-card);
+  box-shadow: inset 0 1px #ffffffb3, 0 2px 5px -3px #00000026;
+}
+.pipeline-track article { min-height: 185px; padding: 19px; }
+.pipeline-track span { display: inline-grid; place-items: center; width: 31px; height: 25px; border-radius: 4px; color: #fff; background: var(--fi-accent); font-size: 10px; }
+.pipeline-track h3 { margin-top: 16px; font-size: 18px; }
+.pipeline-track p { margin-top: 7px; font-size: 13px; line-height: 1.65; }
+.safety-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.safety-notes article { padding: 15px 18px; background: #ffffff9e; }
+.safety-notes span { font-size: 12px; font-weight: 600; }
+.safety-notes p { margin-top: 4px; font-size: 12px; line-height: 1.55; }
+.betterfi .sample-items button {
+  border-color: var(--fi-stroke-strong);
+  border-radius: 6px;
+  background: #ffffffa8;
+  box-shadow: inset 0 1px white;
+}
+.betterfi .sample-items button:hover { border-color: #6c96c5; background: #f7fbff; }
+.betterfi .sample-items button[aria-pressed="true"] { border-color: var(--fi-accent); background: #e6f2ff; }
+.betterfi .picked-result { border-radius: 8px; border-left-width: 1px; box-shadow: inset 3px 0 currentColor; }
+.betterfi .fluent-picker { border-radius: 8px; background: rgba(43,45,51,.97); }
+.betterfi .mode-segment { border-radius: 6px; }
+.betterfi .mode-segment span,
+.betterfi .rules-blacklist :is(input, textarea),
+.betterfi .rules-whitelist textarea,
+.betterfi .fluent-actions button { border-radius: 4px; }
+.betterfi .fi-download { border-top: 1px solid var(--fi-stroke); }
+.betterfi .fi-download .packages a {
+  min-height: 44px;
+  border: 1px solid #00589e;
+  border-radius: 6px;
+  color: white;
+  background: var(--fi-accent);
+  box-shadow: inset 0 1px #ffffff35, 0 1px 2px #0002;
+}
+.betterfi .fi-download .packages a:hover { color: white; background: #0076d9; }
+.betterfi .fi-download .packages small { color: #d5eaff; }
+.betterfi .guide details { border: 1px solid transparent; border-bottom-color: var(--fi-stroke); border-radius: 6px; margin-bottom: 4px; }
+.betterfi .guide details:hover { border-color: var(--fi-stroke); background: #ffffff80; }
+.betterfi .guide summary { min-height: 44px; padding-inline: 12px 34px; }
+.betterfi .guide summary::after { right: 12px; }
+.betterfi footer { border-top: 1px solid var(--fi-stroke); }
+@media (max-width: 900px) {
+  .betterfi .fi-features { grid-template-columns: 1fr 1fr; }
+  .pipeline-track { grid-template-columns: 1fr 1fr; }
+  .pipeline-track::before { display: none; }
+  .safety-notes { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .betterfi .fi-features { grid-template-columns: 1fr; }
+  .betterfi .fi-features article { min-height: 0; }
+  .pipeline-track { grid-template-columns: 1fr; }
+  .pipeline-track article { min-height: 0; }
+}

@@ -48,20 +48,57 @@
       <h2 id="features-title">该按的按，<br>不该碰的不碰。</h2>
       <div class="fi-features">
         <article>
+          <span class="feature-status">预览版已验证</span>
           <div class="key-row" aria-hidden="true"><kbd>F</kbd><kbd>E</kbd><kbd>G</kbd></div>
           <h3>顺着游戏提示拾取</h3>
           <p>识别画面中的 F、E、G 按键提示，只在前台发送一次交互。可跳过对话、设置与滚动图标，切出游戏后暂停。</p>
         </article>
         <article>
+          <span class="feature-status">预览版已验证</span>
           <div class="ledger" aria-hidden="true"><span>铁块</span><span>薄荷</span><span>「锻造」</span></div>
           <h3>名单由你决定</h3>
           <p>使用内置名单，或追加自己的允许、不拾取与忽略关键词。精确允许项能覆盖名单和图标跳过，但不能越过硬排除规则。</p>
         </article>
         <article>
+          <span class="feature-status">预览版已验证</span>
           <div class="capture-bars" aria-hidden="true"><i></i><i></i><i></i></div>
           <h3>先看清，再操作</h3>
           <p>ScreenCaptureKit 捕获游戏窗口，启动页可单独预览画面和实际像素。选择捕获窗口后，游戏可以位于 BetterFI 后方。</p>
         </article>
+        <article>
+          <span class="feature-status">边界保护</span>
+          <div class="shield-mark" aria-hidden="true"><i></i></div>
+          <h3>不会擅自切回游戏</h3>
+          <p>自动拾取只在你正在游戏前台时工作。移动、切到其他应用或窗口暂不可用时暂停，恢复后再从新画面继续。</p>
+        </article>
+        <article>
+          <span class="feature-status">失败即停止</span>
+          <div class="scan-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>识别不上，就不按键</h3>
+          <p>名单资源加载失败、识别进程超时或画面已经过旧时，本次交互直接跳过，不拿错误的识别结果去按拾取键。</p>
+        </article>
+        <article>
+          <span class="feature-status">仓库进展</span>
+          <div class="story-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>从拾取走向更多任务</h3>
+          <p>自动剧情、快速传送、地图追踪、自动战斗与千音雅集正在逐项移植和实机验证，进度会按验证结果公开。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap chapter fi-pipeline" aria-labelledby="pipeline-title">
+      <p class="eyebrow">NATIVE PIPELINE · 从画面到按键</p>
+      <h2 id="pipeline-title">每一步都看得见，<br>也停得下来。</h2>
+      <div class="pipeline-track">
+        <article><span>01</span><h3>捕获</h3><p>ScreenCaptureKit 直接读取 PlayCover 的游戏窗口，不要求把 BetterFI 放在最前面。</p></article>
+        <article><span>02</span><h3>识别</h3><p>画面送入随应用打包的识别运行时，得到拾取提示与物品名称。</p></article>
+        <article><span>03</span><h3>判断</h3><p>依次应用图标排除、黑白名单、自定义关键词和内置硬排除规则。</p></article>
+        <article><span>04</span><h3>输入</h3><p>只有游戏仍在前台且结果通过时，才向当前拾取键发送一次短暂交互。</p></article>
+      </div>
+      <div class="safety-notes">
+        <article><span>画面超时</span><p>持续取帧会丢弃过期画面，避免根据旧提示重复按键。</p></article>
+        <article><span>识别超时</span><p>识别子进程超时会结束本次任务，并保留可读的状态提示。</p></article>
+        <article><span>名单缺失</span><p>名单资源读取失败时不发送任何拾取输入，优先保证游戏安全。</p></article>
       </div>
     </section>
 
