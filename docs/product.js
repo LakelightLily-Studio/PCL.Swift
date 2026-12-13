@@ -60,9 +60,6 @@ if (swatches) {
     label.append(option);
     swatches.append(label);
   }
-  document.getElementById('dark-theme').addEventListener('change', event => {
-    preview.toggleAttribute('data-dark', event.target.checked);
-  });
 }
 
 // MyCard 式下拉卡片：标题点击折叠 / 展开，箭头与内容高度走同一条弹簧。
@@ -133,9 +130,110 @@ if (luckButton) {
     return `${value}…（是百分制哦）`;
   }
 
+  // 弹窗动画照搬 PCL.Swift MessageBoxOverlay：
+  // 入场 offsetY 40→0 走 spring(duration .3, bounce .3)，opacity/rotation 走 easeOut .3；
+  // 退场对齐 PCL2 MyMsgText.Close：80ms 淡出（延迟 20ms）、150ms 下移 20pt、150ms easeIn 转到 6°。
+  const msgBox = msg.querySelector('.ps-msg-box');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let msgRaf = 0;
+  let msgTimer = 0;
+  let msgBusy = false;
+
+  function bezier(p1x, p1y, p2x, p2y) {
+    const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
+    const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
+    const sampleX = t => ((ax * t + bx) * t + cx) * t;
+    const sampleY = t => ((ay * t + by) * t + cy) * t;
+    return x => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 6; i++) {
+        const dx = sampleX(t) - x;
+        const d = (3 * ax * t + 2 * bx) * t + cx;
+        if (Math.abs(dx) < 1e-4 || d === 0) break;
+        t -= dx / d;
+      }
+      return sampleY(Math.min(1, Math.max(0, t)));
+    };
+  }
+  const easeOut = bezier(0, 0, .58, 1);
+  const easeIn = bezier(.42, 0, 1, 1);
+  const OMEGA = 2 * Math.PI / .3;
+  const ZETA = .7;
+  const OMEGA_D = OMEGA * Math.sqrt(1 - ZETA * ZETA);
+  const springOffset = t => 40 * Math.exp(-ZETA * OMEGA * t) *
+    (Math.cos(OMEGA_D * t) + (ZETA * OMEGA / OMEGA_D) * Math.sin(OMEGA_D * t));
+
+  function paintMsg(opacity, offsetY, rotation) {
+    msg.style.opacity = opacity;
+    msgBox.style.transform = `translateY(${offsetY}px) rotate(${rotation}deg)`;
+  }
+  function stopMsg() {
+    cancelAnimationFrame(msgRaf);
+    clearTimeout(msgTimer);
+    msgRaf = 0;
+    msgTimer = 0;
+  }
+  function openMsg() {
+    stopMsg();
+    msg.hidden = false;
+    msgBusy = true;
+    if (reduce.matches) {
+      paintMsg(1, 0, 0);
+      msgBusy = false;
+      msgOk.focus();
+      return;
+    }
+    paintMsg(0, 40, 4);
+    const start = performance.now();
+    const step = now => {
+      const t = (now - start) / 1000;
+      if (t >= .3) {
+        paintMsg(1, 0, 0);
+        msgRaf = 0;
+        msgBusy = false;
+        return;
+      }
+      const e = easeOut(t / .3);
+      paintMsg(e, springOffset(t), 4 * (1 - e));
+      msgRaf = requestAnimationFrame(step);
+    };
+    msgRaf = requestAnimationFrame(step);
+    msgOk.focus();
+  }
   function closeMsg() {
-    msg.hidden = true;
-    luckButton.focus();
+    if (msg.hidden) return;
+    stopMsg();
+    msgBusy = true;
+    const finish = () => {
+      msg.hidden = true;
+      paintMsg(0, 40, 4);
+      msgBusy = false;
+      luckButton.focus();
+    };
+    if (reduce.matches) {
+      finish();
+      return;
+    }
+    const start = performance.now();
+    const step = now => {
+      const t = (now - start) / 1000;
+      const fade = easeOut(Math.min(1, Math.max(0, (t - .02) / .08)));
+      const move = easeOut(Math.min(1, t / .15));
+      const turn = easeIn(Math.min(1, t / .15));
+      paintMsg(1 - fade, 20 * move, 6 * turn);
+      if (t < .15) {
+        msgRaf = requestAnimationFrame(step);
+      } else {
+        msgRaf = 0;
+        finish();
+      }
+    };
+    msgRaf = requestAnimationFrame(step);
+    msgTimer = setTimeout(() => {
+      if (msgBusy && !msg.hidden) finish();
+    }, 220);
   }
   msgOk.addEventListener('click', closeMsg);
   msg.addEventListener('click', event => {
@@ -146,13 +244,12 @@ if (luckButton) {
   });
   luckButton.addEventListener('animationend', () => luckButton.classList.remove('rolling'));
   luckButton.addEventListener('click', () => {
-    if (!msg.hidden) return;
+    if (!msg.hidden || msgBusy) return;
     const { date, value } = todayLucky();
     msgTitle.textContent = `今日人品 - ${date}`;
     msgContent.textContent = `你今天的人品值是：${formatLucky(value)}`;
     msg.classList.toggle('error', value <= 30);
-    msg.hidden = false;
-    msgOk.focus();
+    openMsg();
     luckButton.classList.remove('rolling');
     void luckButton.offsetWidth;
     luckButton.classList.add('rolling');

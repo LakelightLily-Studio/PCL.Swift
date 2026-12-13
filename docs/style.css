@@ -45,8 +45,8 @@ header {
   inset-block-start: 0;
   z-index: 5;
   background: rgba(250, 250, 252, .8);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  backdrop-filter: saturate(140%) blur(10px);
 }
 nav, nav a { display: flex; align-items: center; }
 nav { height: var(--nav-height); gap: clamp(28px, 3vw, 50px); }
@@ -330,7 +330,7 @@ nav a:hover { color: var(--blue); text-decoration: none; }
   pointer-events: none;
 }
 .about { position: relative; display: grid; grid-template-columns: 40% 52%; justify-content: space-between; align-items: center; padding-block: 52px; }
-.about-eyebrow { color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .1em; margin-bottom: 18px; }
+.about-eyebrow { color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .02em; margin-bottom: 18px; }
 .about h2 { font-size: clamp(38px, 4.7vw, 68px); line-height: 1.14; font-weight: 600; letter-spacing: -.045em; }
 .about-lead > p:not(.about-eyebrow) { color: var(--secondary); font-size: clamp(17px, 1.55vw, 21px); line-height: 1.78; margin-top: 24px; max-width: 31rem; }
 .about-lead > a { display: inline-flex; margin-top: 25px; min-height: 44px; align-items: center; }
@@ -339,10 +339,8 @@ nav a:hover { color: var(--blue); text-decoration: none; }
   position: relative;
   padding: 22px 25px 21px 72px;
   border-radius: 18px;
-  background: #ffffffad;
+  background: rgba(255, 255, 255, .82);
   box-shadow: inset 0 0 0 .5px #52739b2b, 0 8px 28px -18px #1a35544f;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 .about-facts span { position: absolute; left: 25px; top: 24px; color: #82a9ce; font: 500 13px/1 var(--pixel); letter-spacing: .05em; }
 .about-facts h3 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
@@ -420,4 +418,57 @@ footer a { color: #424245; }
   .face, .face::before, .face::after { transition: none; }
   .icon img { transition: none; }
   .card:hover .face, .card:focus-visible .face { transform: none; }
+}
+
+/* 跟随系统的深色：中性底翻暗，强调色提亮，光晕换成深色版本。 */
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #f5f5f7; --secondary: #a3a3a9; --blue: #6cb2ff; }
+  body {
+    background: linear-gradient(180deg, #0b0d12 0%, #0e1118 18%, #11141c 38%, #131722 58%, #101319 78%, #0c0e13 100%);
+    color: var(--ink);
+  }
+  header { background: rgba(10, 12, 16, .72); }
+  a:focus-visible { outline-color: #4da3ff; }
+  .intro::before {
+    background: radial-gradient(ellipse 50% 43% at 79% 36%, #14304d, transparent),
+                radial-gradient(ellipse 53% 32% at 63% 68%, #1a2340, transparent);
+  }
+  .intro::after {
+    background: radial-gradient(ellipse 47% 43% at 77% 40%, #3a2417, transparent),
+                radial-gradient(ellipse 50% 32% at 65% 68%, #33203a, transparent);
+  }
+  .projects::before {
+    background:
+      radial-gradient(ellipse 42% 38% at 10% 28%, #3a241766, transparent),
+      radial-gradient(ellipse 42% 40% at 90% 66%, #2c214066, transparent);
+  }
+  #projects-title, .intro h1 { color: #f2f3f5; }
+  .mission { color: #a3a3a9; }
+  .about-facts article {
+    background: rgba(255, 255, 255, .05);
+    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .10), 0 8px 28px -18px rgba(0, 0, 0, .6);
+  }
+  .about-facts span { color: #7fa8d0; }
+  .about-layer::before { background: radial-gradient(closest-side, #1a2c47b0, transparent); }
+  .card.pcl { --wash: #4a2a17; --tint: #241a14; }
+  .card.better { --wash: #33254a; --tint: #221c26; }
+  .face {
+    background:
+      radial-gradient(ellipse 95% 60% at 98% 101%, var(--wash), transparent),
+      linear-gradient(162deg, #1b1e24 22%, var(--tint));
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), 0 2px 4px rgba(0, 0, 0, .4), 0 16px 38px -12px rgba(0, 0, 0, .55), 0 42px 68px -26px rgba(0, 0, 0, .6);
+  }
+  .card h3 { color: #f2f3f5; }
+  .card p { color: #a3a3a9; }
+  .face::after { color: #c9c9cf; }
+  .card:focus-visible .face { outline-color: #4da3ff; }
+  .card:hover .face, .card:focus-visible .face {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 26px 48px -16px rgba(0, 0, 0, .6), 0 55px 80px -32px rgba(0, 0, 0, .65);
+  }
+  footer { color: #a3a3a9; }
+  footer a { color: #c9c9cf; }
+  .credits { border-bottom-color: rgba(255, 255, 255, .14); }
+  html { scrollbar-color: #3a4150 transparent; }
+  html::-webkit-scrollbar-thumb { background: #3a4150; background-clip: content-box; }
+  html::-webkit-scrollbar-thumb:hover { background-color: #4a5265; background-clip: content-box; }
 }

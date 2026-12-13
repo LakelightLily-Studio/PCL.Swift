@@ -1,7 +1,7 @@
 (() => {
   document.documentElement.classList.add('js');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const palettes = {
+  const palettesLight = {
     studio: ['062660', '062763', '05336f', '023978', '063387', '0042aa', '004abe', '0052be',
       '0056ae', '0061c1', '0076cc', '008adb', '009be4', '08b1ec', '4dcdf8', 'f5ffff'],
     pcl: ['a12317', 'ab2716', 'c03119', 'ce3615', 'de3812', 'ed4a0d', 'ed580a', 'e65d06',
@@ -11,6 +11,19 @@
       'e37f54', 'e6755e', 'e7736e', 'e86f80', 'e8698d', 'dc5983', 'ca5280', 'fffaf7',
       '684e96', '8b60af', '956ac6', 'a083da', 'ad91e8', 'd5c1f3'],
   };
+  // 深色底上把暗部提亮，否则深蓝/深紫数字会溶进背景。
+  const palettesDark = {
+    studio: ['2f6fd0', '3579d8', '3d84e0', '4790e8', '529cf0', '5fa8f7', '6db4ff', '7cc0ff',
+      '8bccff', '9ad6ff', 'a9e0ff', 'b9eaff', 'c9f2ff', 'dcfaff', 'f0ffff', 'ffffff'],
+    pcl: ['ff5a3c', 'ff6440', 'ff6f45', 'ff7a4a', 'ff8550', 'ff9056', 'ff9b5c', 'ffa662',
+      'ffb168', 'ffbc6e', 'ffc774', 'ffd27a', 'ffdd80', 'ffe88c', 'fff39c', 'fffdf7',
+      '9a99a3', 'a6a6b1', 'b1b0b4', 'bcbdc3', 'c6c8d1', 'd5d7e4', 'e1e6f1'],
+    better: ['d5891a', 'dd8a25', 'e08c37', 'e38843', 'e37f54', 'e6755e', 'e7736e', 'e86f80',
+      'e8698d', 'dc5983', 'ca5280', 'e88ba0', 'f09db0', 'f8b0c0', 'ffc4d2', 'fffaf7',
+      '8a6eb6', 'ab80cf', 'b58ae6', 'c093fa', 'cd91ff', 'e5c1f3'],
+  };
+  const schemeDark = matchMedia('(prefers-color-scheme: dark)');
+  let palettes = schemeDark.matches ? palettesDark : palettesLight;
   const width = 620;
   const height = 600;
   const hold = 3900;
@@ -24,18 +37,22 @@
 
   // 所有色阶共用一张字形表，重组时也无需逐字切换纹理或计算阴影。
   const atlas = document.createElement('canvas');
-  const colors = Object.values(palettes).flat();
   atlas.width = 80;
-  atlas.height = colors.length * 48;
   const pen = atlas.getContext('2d');
-  pen.font = 'bold 42px Menlo, Consolas, monospace';
-  pen.textAlign = 'center';
-  pen.textBaseline = 'middle';
-  colors.forEach((color, i) => {
-    pen.fillStyle = '#' + color;
-    pen.fillText('0', 20, i * 48 + 25);
-    pen.fillText('1', 60, i * 48 + 25);
-  });
+  let colors = [];
+  function paintAtlas() {
+    colors = Object.values(palettes).flat();
+    atlas.height = colors.length * 48;
+    pen.clearRect(0, 0, atlas.width, atlas.height);
+    pen.font = 'bold 42px Menlo, Consolas, monospace';
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    colors.forEach((color, i) => {
+      pen.fillStyle = '#' + color;
+      pen.fillText('0', 20, i * 48 + 25);
+      pen.fillText('1', 60, i * 48 + 25);
+    });
+  }
 
   function blit(ctx, digit, ink, cx, cy, size, stretchX = 1, stretchY = 1) {
     const drawWidth = 10 * size * stretchX;
@@ -45,7 +62,9 @@
   }
 
   // 亮部前凸、暗部内收。按方位配对，让相邻区域的数字成束流动。
-  const shapes = binaryMarks.map(({ name, rows }) => {
+  let shapes = [];
+  function mapShapes() {
+    return binaryMarks.map(({ name, rows }) => {
     const dots = [];
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
@@ -66,8 +85,9 @@
         });
       }
     });
-    return dots.sort((a, b) => a.order - b.order);
-  });
+      return dots.sort((a, b) => a.order - b.order);
+    });
+  }
 
   // ---------- 第一幕：标识轮播 ----------
   const intro = document.getElementById('intro');
@@ -145,8 +165,11 @@
   }
 
   // 数量不同的轮廓之间留出均匀的空位，多余的数字随重组淡入淡出。
-  const count = Math.max(...shapes.map(shape => shape.length));
-  const particles = Array.from({ length: count }, (_, i) => {
+  let count = 0;
+  let particles = [];
+  function makeParticles() {
+    count = Math.max(...shapes.map(shape => shape.length));
+    return Array.from({ length: count }, (_, i) => {
     const digit = Math.random() < .5 ? 0 : 1;
     const positions = shapes.map(shape => {
       const index = Math.floor(i * shape.length / count);
@@ -158,9 +181,19 @@
       digit,
       delay: Math.random() * .12,
       arc: .28 + Math.random() * .42,
-      spread: Math.random() * 2 - 1,
-    };
-  });
+        spread: Math.random() * 2 - 1,
+      };
+    });
+  }
+  function rebuildArt() {
+    palettes = schemeDark.matches ? palettesDark : palettesLight;
+    paintAtlas();
+    shapes = mapShapes();
+    particles = makeParticles();
+    cachedIndex = -1;
+    litArea = null;
+    requestRender();
+  }
 
   function drawDigit(digit, ink, x, y, size, stretchX = 1, stretchY = 1) {
     blit(context, digit, ink, width / 2 + x, height / 2 + y, size, stretchX, stretchY);
@@ -376,10 +409,16 @@
 
   // ---------- 第三幕与滚动提示 ----------
   const about = document.getElementById('about');
+  let scrollQueued = false;
   function onScroll() {
-    const fade = smooth(window.scrollY / 90);
-    hint.style.opacity = 1 - fade;
-    hint.style.visibility = fade >= 1 ? 'hidden' : 'visible';
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(() => {
+      scrollQueued = false;
+      const fade = smooth(window.scrollY / 90);
+      hint.style.opacity = 1 - fade;
+      hint.style.visibility = fade >= 1 ? 'hidden' : 'visible';
+    });
   }
 
   new ResizeObserver(resizeEmblem).observe(canvas);
@@ -420,6 +459,7 @@
     onScroll();
   });
   document.addEventListener('visibilitychange', requestRender);
+  schemeDark.addEventListener('change', rebuildArt);
   reducedMotion.addEventListener('change', () => {
     startedAt = performance.now();
     requestRender();
@@ -430,6 +470,7 @@
   });
 
   projects.dataset.state = 'idle';
+  rebuildArt();
   measureProjects();
   resizeEmblem();
   onScroll();

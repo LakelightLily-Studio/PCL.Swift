@@ -114,7 +114,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   background: linear-gradient(145deg, color-mix(in srgb, var(--base), white 79%), var(--theme-light));
   transition: background-color .25s;
 }
-.theme-demo[data-dark] {
+@media (prefers-color-scheme: dark) {
+.theme-demo {
   --c2: color-mix(in srgb, var(--base) 58%, white);
   --c3: color-mix(in srgb, var(--base) 94%, white);
   --c4: color-mix(in srgb, var(--base) 38%, black);
@@ -126,6 +127,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   --color1: #e6e8ec; --gray3: #8c8c8c; --card: rgba(42,44,49,.97);
   --theme-light: color-mix(in srgb, var(--base) 22%, black);
   background: linear-gradient(145deg, var(--c5), var(--theme-light));
+}
 }
 .component-card {
   width: min(100%, 450px);
@@ -164,17 +166,6 @@ html:has(.viewer[open]) { overflow: hidden; }
   transition: max-height .35s cubic-bezier(.3,.8,.2,1), padding .35s, opacity .2s;
 }
 .component-card.folded .card-content { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
-.appearance {
-  position: relative;
-  display: inline-flex; gap: 9px; align-items: center;
-  padding: 10px 18px; min-height: 44px;
-  border: 1px solid #ffffffa1; border-radius: 26px;
-  background: #ffffffd9; color: #1d1d1f;
-  font-size: 15px; cursor: pointer;
-  box-shadow: 0 2px 4px #0001;
-}
-.appearance input { margin: 0; width: 17px; height: 17px; accent-color: #212125; cursor: inherit; }
-
 /* 下载和初次配置 */
 .download { align-items: start; border-top: 1px solid #d5d5da; }
 .download p { font-size: 16px; }
@@ -264,8 +255,8 @@ html:has(.viewer[open]) { overflow: hidden; }
 }
 .launcher .product-hero {
   background:
-    radial-gradient(ellipse 62% 54% at 75% 50%, var(--ps-c6), transparent 70%),
-    linear-gradient(180deg, var(--ps-c8), var(--ps-c7) 52%, transparent 97%);
+    radial-gradient(ellipse 52% 46% at 74% 46%, var(--ps-c6), transparent 72%),
+    radial-gradient(ellipse 74% 62% at 68% 38%, var(--ps-c7), transparent 76%);
 }
 .launcher .hero-copy h1 { font-size: clamp(56px, 5.5vw, 86px); letter-spacing: -.025em; }
 .launcher .hero-copy p { color: var(--ps-text); }
@@ -303,7 +294,7 @@ html:has(.viewer[open]) { overflow: hidden; }
 .launcher .eyebrow {
   color: var(--ps-c2);
   font-size: 12px;
-  letter-spacing: .09em;
+  letter-spacing: .02em;
   font-weight: 600;
   margin-bottom: 11px;
 }
@@ -366,23 +357,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 }
 .launcher .demo { border-radius: 5px; background: linear-gradient(145deg, var(--ps-c7), var(--ps-c5)); }
 .launcher .theme-demo { --base: var(--ps-base); }
-.launcher .appearance {
-  min-height: 34px;
-  padding: 5px 11px;
-  border: 1.2px solid var(--ps-text);
-  border-radius: 4px;
-  background: var(--ps-card);
-  color: var(--ps-text);
-  font-size: 13px;
-  box-shadow: none;
-  transition: color .2s, border-color .2s, background-color .2s;
-}
-.launcher .appearance:hover {
-  color: var(--ps-c2);
-  border-color: var(--ps-c2);
-  background: color-mix(in srgb, var(--ps-c3) 15%, var(--ps-card));
-}
-.launcher .appearance input { accent-color: var(--ps-c3); }
 .launcher .download {
   margin-block: clamp(42px, 5vw, 72px);
   padding: clamp(24px, 3.3vw, 40px);
@@ -431,7 +405,9 @@ html:has(.viewer[open]) { overflow: hidden; }
 
 /* 自绘 PS 窗口：纯色标题栏只留红绿灯，内容区一枚「今日人品」。 */
 .launcher { --ps-red: #ff3b30; }
-.theme-demo[data-dark] { --ps-red: #ff453a; }
+@media (prefers-color-scheme: dark) {
+  .theme-demo { --ps-red: #ff453a; }
+}
 .component-card { transition: box-shadow .09s ease, transform .3s cubic-bezier(.2,.8,.3,1); }
 .component-card:hover { transform: translateY(-2px); }
 .card-heading { transition: background-color .2s, color .2s; }
@@ -456,9 +432,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   overflow: hidden;
   background: var(--bg);
   box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--ps-c2) 45%, transparent), 0 2px 6px #00000014;
-  transition: transform .45s cubic-bezier(.2,.8,.3,1), box-shadow .45s;
+  transition: box-shadow .45s;
 }
-.ps-window:hover { transform: translateY(-3px); }
 .ps-titlebar {
   position: relative;
   height: 40px;
@@ -478,7 +453,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .traffic { display: flex; gap: 8px; }
-.traffic i { width: 12px; height: 12px; border-radius: 50%; position: relative; transition: transform .2s; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; corner-shape: round; position: relative; transition: transform .2s; }
 .traffic i::after {
   content: "";
   position: absolute;
@@ -505,10 +480,14 @@ html:has(.viewer[open]) { overflow: hidden; }
   display: grid;
   place-items: center;
   padding: 16px;
-  background: color-mix(in srgb, var(--color1) 32%, transparent);
+  background: rgba(0, 0, 0, .35);
+  will-change: opacity;
 }
+.ps-msg.error { background: rgba(255, 0, 0, .5); }
 .ps-msg-box {
   width: min(400px, 100%);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
   background: var(--card);
   border-radius: 7px;
   padding: 22px;
@@ -530,15 +509,11 @@ html:has(.viewer[open]) { overflow: hidden; }
 .ps-msg-actions { display: flex; justify-content: flex-end; gap: 12px; }
 .launcher .packages a { transition: background .2s, color .2s, border-color .2s, transform .2s; }
 .launcher .packages a:hover { transform: translateY(-2px); }
-.launcher .appearance { transition: color .2s, border-color .2s, background-color .2s, transform .2s; }
-.launcher .appearance:hover { transform: translateY(-1px); }
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ps-card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   @keyframes ps-rise { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
   @keyframes ps-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-  @keyframes ps-msg-in { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
-  @keyframes ps-scrim-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes ps-luck-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c3) 45%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
   @keyframes ps-sheen { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
   .chapter.revealed .highlights article { animation: ps-card-in .6s cubic-bezier(.18,.78,.28,1) backwards; }
@@ -558,9 +533,49 @@ html:has(.viewer[open]) { overflow: hidden; }
   .swatches input:checked { animation: ps-pop .35s cubic-bezier(.2,.9,.3,1.4); }
   .theme-demo:hover .ps-titlebar::after { animation: ps-sheen 1.1s ease; }
   .luck-btn.rolling { animation: ps-luck-ring .55s ease-out; }
-  .ps-msg:not([hidden]) { animation: ps-scrim-in .22s ease backwards; }
-  .ps-msg:not([hidden]) .ps-msg-box { animation: ps-msg-in .4s cubic-bezier(.2,.9,.28,1.18) backwards; }
 }
 @media (prefers-reduced-motion: reduce) {
   .product-page *, .product-page *::before, .product-page *::after { animation: none; }
+}
+
+/* 跟随系统的深色：PS 用 PCL 深色色阶，共用外壳换深色中性。 */
+@media (prefers-color-scheme: dark) {
+  .product-page {
+    background: linear-gradient(180deg, #0b0d12, #0e1118 40%, #101319 100%);
+    color: #f2f3f5;
+  }
+  .product-page .chapter p, .guide p { color: #a3a3a9; }
+  .highlights article { border-top-color: rgba(255, 255, 255, .14); }
+  .download { border-top-color: rgba(255, 255, 255, .14); }
+  .guide details { border-bottom-color: rgba(255, 255, 255, .14); }
+  .guide summary::after { color: #a3a3a9; }
+  .viewer::backdrop { background: rgba(0, 0, 0, .8); }
+  .viewer button { background: #26282e; color: #f2f3f5; }
+  .packages a { background: #26282e; color: #f2f3f5; }
+  .packages a:hover { background: #33353c; }
+  .packages small { color: #a3a3a9; }
+  .eyebrow { color: #c98a6b; }
+  .betterfi { --accent: #d98a63; }
+  .lab-copy code { background: #2a2622; color: #d9a68c; }
+  .pipeline-track::before { background: rgba(255, 255, 255, .2); }
+  .safety-notes article { background: rgba(255, 255, 255, .05); }
+  .swatches input:checked { box-shadow: 0 0 0 3px #14161a, 0 0 0 5px var(--color); }
+  .launcher {
+    --ps-bg: color-mix(in srgb, var(--ps-base) 10%, #0d0f12);
+    --ps-text: #e6e8ec;
+    --ps-secondary: #9aa0a6;
+    --ps-card: rgba(30, 32, 37, .96);
+    --ps-c2: color-mix(in srgb, var(--ps-base) 58%, white);
+    --ps-c3: color-mix(in srgb, var(--ps-base) 94%, white);
+    --ps-c4: color-mix(in srgb, var(--ps-base) 38%, black);
+    --ps-c5: color-mix(in srgb, var(--ps-base) 26%, black);
+    --ps-c6: color-mix(in srgb, var(--ps-base) 18%, black);
+    --ps-c7: color-mix(in srgb, var(--ps-base) 13%, black);
+    --ps-c8: color-mix(in srgb, var(--ps-base) 10%, black);
+  }
+  .launcher .window-shot { box-shadow: 0 26px 60px -22px rgba(0, 0, 0, .7); }
+  .ps-window { box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .75), 0 2px 6px rgba(0, 0, 0, .5); }
+  .component-card:hover { box-shadow: color-mix(in srgb, var(--c4) 55%, transparent) 0 0 3px; }
+  .card-heading:hover { background: color-mix(in srgb, var(--c2) 14%, transparent); }
+  .pcl-btn:hover { background: color-mix(in srgb, var(--c3) 26%, transparent); }
 }
