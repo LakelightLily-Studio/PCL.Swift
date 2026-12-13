@@ -465,7 +465,6 @@
   const membersMeta = document.getElementById('members-meta');
   const membersEmpty = document.getElementById('members-empty');
   const membersEmptyText = document.getElementById('members-empty-text');
-  const memberLinks = document.getElementById('member-links');
   const ORG_CACHE = 'lakelight-org-marking';
   const ORG_README = 'https://raw.githubusercontent.com/LakelightLily-Studio/.github/main/profile/README.md';
   // 内嵌快照：gh 读取的组织标记，仅在网络失败时使用。
@@ -516,13 +515,11 @@
     for (const person of list) memberGrid.append(memberCard(person));
     memberGrid.hidden = list.length === 0;
     membersEmpty.hidden = list.length > 0;
-    memberLinks.hidden = list.length === 0;
     membersMeta.textContent = `${list.length} 位核心成员 · 名单来自 GitHub 组织页标记`;
   }
   function showMembersEmpty(reason) {
     memberGrid.hidden = true;
     membersEmpty.hidden = false;
-    memberLinks.hidden = true;
     membersEmptyText.textContent = reason === 'unreachable'
       ? 'GitHub 接口暂不可达，成员名单以组织页为准。'
       : 'GitHub 组织尚未公开成员名单；成员关系设为私密时不会出现在这里。';
