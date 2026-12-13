@@ -24,7 +24,7 @@
 .better-hero .more { color: #f0c47d; }
 .better-hero .system { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 23px; }
 .better-hero .system span { border: 1px solid #ffffff25; border-radius: 4px; padding: 4px 11px; color: #c5c5ce; font-size: 12px; background: #ffffff0b; }
-.better-shot { position: relative; z-index: 1; width: 115%; margin-left: -4%; border-radius: var(--mac-window-radius); box-shadow: 0 30px 65px -22px #000a; }
+.better-shot { position: relative; z-index: 1; width: 115%; margin-left: -4%; border-radius: var(--mac-window-radius); box-shadow: 0 30px 65px -22px #000a; cursor: zoom-in; }
 .better-shot img { border-radius: inherit; }
 .betterfi .better-shot:hover img { transform: none; }
 

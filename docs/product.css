@@ -43,9 +43,8 @@
 .primary:active { transform: translateY(0); }
 .more, .product-page main .external { color: var(--accent); }
 .more::after { content: ""; width: 7px; height: 7px; margin-left: 10px; border-right: 1.6px solid; border-bottom: 1.6px solid; transform: rotate(45deg) translateY(-2px); }
-.window-shot { width: 118%; margin-left: -6%; display: block; cursor: zoom-in; }
+.window-shot { width: 118%; margin-left: -6%; margin-block: 0; display: block; cursor: default; }
 .window-shot img { display: block; width: 100%; height: auto; transition: transform .65s cubic-bezier(.2,.7,.22,1); }
-.window-shot:hover img { transform: scale(1.024); }
 .viewer { width: min(1460px, 100vw); max-width: none; background: transparent; padding: 0; border: 0; overflow: visible; }
 .viewer::backdrop { background: rgba(20,20,26,.74); }
 .viewer img { display: block; width: 100%; height: auto; max-height: 90vh; object-fit: contain; }
@@ -508,6 +507,30 @@ html:has(.viewer[open]) { overflow: hidden; }
 .launcher .packages a { transition: background .2s, color .2s, border-color .2s, transform .2s; }
 .launcher .packages a:hover { transform: translateY(-2px); }
 
+/* 产品页内的贡献者预览：完整列表在独立页。 */
+.contrib-teaser { padding-block: clamp(40px, 5vw, 72px); }
+.teaser-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.contrib-teaser h2 { font-size: clamp(26px, 2.6vw, 38px); font-weight: 600; letter-spacing: -.03em; }
+.teaser-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--accent); }
+.teaser-more .go { opacity: .6; transition: transform .25s, opacity .25s; }
+.teaser-more:hover { text-decoration: none; }
+.teaser-more:hover .go { transform: translate(2px, -2px); opacity: 1; }
+.teaser-wall { display: flex; flex-wrap: wrap; gap: 16px 12px; margin-top: 22px; }
+.teaser-card { display: grid; justify-items: center; gap: 6px; width: 76px; color: var(--secondary); }
+.teaser-card img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  corner-shape: round;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: transform .25s cubic-bezier(.2,.9,.3,1.3), box-shadow .25s;
+}
+.teaser-card span { font: 500 11px/1.3 var(--pixel); max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teaser-card:hover { text-decoration: none; }
+.teaser-card:hover img { transform: translateY(-3px) scale(1.06); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .35), inset 0 0 0 1px var(--accent); }
+.teaser-card:hover span { color: var(--accent); }
+.letter-sm { width: 44px; height: 44px; font-size: 18px; margin-bottom: 0; }
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ps-card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   @keyframes ps-rise { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -528,6 +551,14 @@ html:has(.viewer[open]) { overflow: hidden; }
   .chapter.revealed .guide-card:nth-child(3) { animation-delay: .16s; }
   .chapter.revealed .packages a { animation: ps-card-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
   .chapter.revealed .packages a:nth-child(2) { animation-delay: .09s; }
+  .chapter.revealed .teaser-card { animation: ps-card-in .5s cubic-bezier(.18,.78,.28,1) backwards; }
+  .chapter.revealed .teaser-card:nth-child(2) { animation-delay: .05s; }
+  .chapter.revealed .teaser-card:nth-child(3) { animation-delay: .1s; }
+  .chapter.revealed .teaser-card:nth-child(4) { animation-delay: .15s; }
+  .chapter.revealed .teaser-card:nth-child(5) { animation-delay: .2s; }
+  .chapter.revealed .teaser-card:nth-child(6) { animation-delay: .25s; }
+  .chapter.revealed .teaser-card:nth-child(7) { animation-delay: .3s; }
+  .chapter.revealed .teaser-card:nth-child(8) { animation-delay: .35s; }
   .swatches input:checked { animation: ps-pop .35s cubic-bezier(.2,.9,.3,1.4); }
   .theme-demo:hover .ps-titlebar::after { animation: ps-sheen 1.1s ease; }
   .luck-btn.rolling { animation: ps-luck-ring .55s ease-out; }

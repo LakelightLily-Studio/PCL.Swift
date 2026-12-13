@@ -3,6 +3,8 @@
   const repo = document.body.dataset.repo;
   const wall = document.getElementById('wall');
   const meta = document.getElementById('contrib-meta');
+  const teaserWall = document.getElementById('teaser-wall');
+  const teaserMeta = document.getElementById('teaser-meta');
   const cacheKey = 'lakelight-contrib-' + repo;
   // 内嵌快照：抓取时 GitHub 的真实数据，仅在所有网络来源失败时使用。
   const SNAPSHOT = {
@@ -11,6 +13,42 @@
   };
 
   function render(list, source) {
+    const label = source === 'snapshot'
+      ? `${list.length} 位贡献者 · 正在同步 GitHub…`
+      : source === 'dead'
+        ? `${list.length} 位贡献者 · 离线缓存`
+        : source === 'proxy'
+          ? `${list.length} 位贡献者 · 数据来自 GitHub（代理）`
+          : `${list.length} 位贡献者 · 数据来自 GitHub`;
+    if (meta) meta.textContent = label;
+    if (teaserMeta) teaserMeta.textContent = label;
+    if (teaserWall) {
+      teaserWall.textContent = '';
+      list.slice(0, 8).forEach(person => {
+        const link = document.createElement('a');
+        link.className = 'teaser-card';
+        link.href = person.url || `https://github.com/${person.login}`;
+        link.title = `${person.login} · ${person.contributions} 次提交`;
+        const avatar = document.createElement('img');
+        avatar.src = person.avatar || `https://github.com/${person.login}.png?size=96`;
+        avatar.alt = '';
+        avatar.loading = 'eager';
+        avatar.width = 44;
+        avatar.height = 44;
+        avatar.addEventListener('error', () => {
+          avatar.remove();
+          const letter = document.createElement('span');
+          letter.className = 'letter letter-sm';
+          letter.textContent = person.login.charAt(0).toUpperCase();
+          link.prepend(letter);
+        });
+        const name = document.createElement('span');
+        name.textContent = person.login;
+        link.append(avatar, name);
+        teaserWall.append(link);
+      });
+    }
+    if (!wall) return;
     wall.textContent = '';
     list.forEach((person, index) => {
       const link = document.createElement('a');
@@ -42,10 +80,6 @@
       link.append(avatar, name, count);
       wall.append(link);
     });
-    meta.textContent = source === 'snapshot'
-      ? `${list.length} 位贡献者 · 正在同步 GitHub…`
-      : `${list.length} 位贡献者 · 数据来自 GitHub`;
-    if (source === 'dead') meta.textContent = `${list.length} 位贡献者 · 离线缓存`;
   }
 
   function readCache() {

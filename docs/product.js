@@ -1,6 +1,6 @@
-// 原图链接兼作不支持原生对话框时的入口。
-const shot = document.querySelector('.window-shot');
-if (window.HTMLDialogElement?.prototype.showModal) {
+// 仅 BetterFI 的展示图可点开大图；PS 展示图为纯展示，无悬浮与点击行为。
+const shot = document.querySelector('.better-shot');
+if (shot && window.HTMLDialogElement?.prototype.showModal) {
   const viewer = document.createElement('dialog');
   viewer.className = 'viewer';
   viewer.setAttribute('aria-label', '应用界面大图');
