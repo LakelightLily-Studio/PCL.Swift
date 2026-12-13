@@ -12,7 +12,7 @@ tell application "Finder"
         set arrangement to not arranged
         set icon size to 64
         set text size to 16
-        set background picture to file ".background:background.png" of theDisk
+        set background picture to file ".background:background@2x.png" of theDisk
     end tell
     set position of item "PCL.Swift.app" of theDisk to {160, 196}
     set position of item "将左边的 App 拖至此处" of theDisk to {513, 196}
