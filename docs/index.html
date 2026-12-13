@@ -14,6 +14,7 @@
   <link rel="prefetch" as="image" href="assets/betterfi-window.webp">
   <script src="assets/marks.js" defer></script>
   <script src="binary.js" defer></script>
+  <script src="readonly.js" defer></script>
 </head>
 <body id="top">
   <header>
@@ -36,6 +37,11 @@
             <h1 id="studio-title" lang="en">Lakelight<br>Lily</h1>
             <p class="studio-name">湖光铃兰工作室</p>
             <p class="mission">我们就想在 macOS 上更好的玩原神（</p>
+            <p class="intro-meta">
+              <a href="https://github.com/LakelightLily-Studio/PCL.Swift/releases">PCL.Swift v2.2.2</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/LakelightLily-Studio/BetterFI/releases">BetterFI v0.1.0 预览</a>
+            </p>
           </div>
         </div>
         <div class="visual">
@@ -50,6 +56,19 @@
         <div class="projects-head">
           <h2 id="projects-title">当前项目</h2>
           <p class="projects-copy">两个项目，我们自己也在用。点卡片进去，看看它们现在能做什么。</p>
+          <div class="updates">
+            <h3>最近在改</h3>
+            <a href="https://github.com/LakelightLily-Studio/PCL.Swift/blob/main/CHANGELOG.md">
+              <span class="tag">v2.2.2</span>
+              <span class="txt">正版登录换了我们自己的 Azure 应用注册，设备码到进服整条流程实测过。</span>
+              <span class="go" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/LakelightLily-Studio/BetterFI/commits/main">
+              <span class="tag">12-13</span>
+              <span class="txt">地图追踪接上滑翔、攀爬和疾跑；路线传送的落点用双帧坐标核验。</span>
+              <span class="go" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
         <div class="visual">
           <div class="deck" role="group" aria-labelledby="projects-title">
@@ -97,12 +116,32 @@
             <p>源代码、发布记录和问题反馈都放在 GitHub。功能是否通过实机验证，会明确写进说明。</p>
           </article>
         </div>
+        <div class="about-limits">
+          <h3>先说清楚做不到的</h3>
+          <div class="limit">
+            <span class="tag">BetterFI</span>
+            <p>16:9 窗口还没做同等实机验证，识别也会受分辨率、界面缩放和角色站位影响。</p>
+          </div>
+          <div class="limit">
+            <span class="tag">BetterFI</span>
+            <p>自动战斗、钓鱼、调度器和 JS 脚本还在移植，没验证完就不写进发布说明。</p>
+          </div>
+          <div class="limit">
+            <span class="tag">PCL.Swift</span>
+            <p>离线皮肤整卡不做；Java Launch Wrapper 一类 Windows 补丁在 macOS 没有对应物。</p>
+          </div>
+          <div class="limit">
+            <span class="tag">PCL.Swift</span>
+            <p>联机功能在 2.2.0 移除了，短期不打算加回来。</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
+      <p class="colophon">纯静态页面：没有跟踪脚本，也没有 Cookie。站点源码就放在 <a href="https://github.com/LakelightLily-Studio/PCL.Swift/tree/main/docs">PCL.Swift 仓库的 docs/</a> 里。</p>
       <div class="credits">
         <p>PCL.Swift 是龙腾猫跃开发的 <a href="https://github.com/Meloong-Git/PCL">Plain Craft Launcher</a> 的非官方 macOS 重构版，基于 <a href="https://github.com/CylorineStudio/PCL.Mac.Refactor">PCL.Mac.Refactor</a> 独立维护。BetterFI 移植自 <a href="https://github.com/babalae/better-genshin-impact">BetterGI</a>。</p>
       </div>
