@@ -49,7 +49,7 @@
 .viewer { width: min(1460px, 100vw); max-width: none; background: transparent; padding: 0; border: 0; overflow: visible; }
 .viewer::backdrop { background: rgba(20,20,26,.74); }
 .viewer img { display: block; width: 100%; height: auto; max-height: 90vh; object-fit: contain; }
-.viewer button { position: fixed; right: 20px; top: 20px; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); border: none; background: #fff; font: 30px/1 sans-serif; cursor: pointer; }
+.viewer button { position: fixed; right: 20px; top: 20px; width: 44px; height: 44px; border-radius: 50%; corner-shape: round; color: var(--ink); border: none; background: #fff; font: 30px/1 sans-serif; cursor: pointer; }
 html:has(.viewer[open]) { overflow: hidden; }
 .product-page :is(button, input, summary):focus-visible { outline: 3px solid #197de3; outline-offset: 4px; }
 
@@ -71,7 +71,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   display: grid;
   place-items: center;
   position: relative;
-  border-radius: 32px;
+  border-radius: 5px;
   min-width: 0;
   min-height: 450px;
   overflow: hidden;
@@ -90,6 +90,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   width: 26px;
   height: 26px;
   border-radius: 50%;
+  corner-shape: round;
   cursor: inherit;
   transition: transform .2s;
 }
@@ -254,7 +255,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   .showcase, .download { grid-template-columns: 1fr; gap: 34px; }
   .showcase { padding-top: 16px; }
   .showcase h2 { text-wrap: balance; }
-  .demo { padding: 34px 7%; min-height: 340px; border-radius: 24px; }
+  .demo { padding: 34px 7%; min-height: 340px; border-radius: 5px; }
   .swatches { grid-template-columns: repeat(7, minmax(0, 50px)); }
   .packages { max-width: none; }
   .guide p { margin-top: 0; }
@@ -269,7 +270,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   .product-page *, .product-page *::after { transition: none; }
 }
 
-/* PCL.Swift 页面使用 PCL 的主题色阶、MyCard、MyButton 与 MyListItem。 */
+/* PCL.Swift 页面使用 PCL 的主题色阶、MyCard、MyButton 与 MyListItem。圆角取自 PCL.Swift 组件源码（卡片 5 / 控件 4 / 指示条 2 / 窗口 10），曲线为 G2 squircle。 */
 .launcher {
   --ps-base: #f14710;
   --ps-c2: color-mix(in srgb, var(--ps-base), black 22%);
@@ -320,7 +321,7 @@ html:has(.viewer[open]) { overflow: hidden; }
 .launcher .more::after { color: currentColor; }
 .launcher .window-shot {
   border: 1px solid color-mix(in srgb, var(--ps-text) 12%, transparent);
-  border-radius: 9px;
+  border-radius: var(--mac-window-radius);
   overflow: hidden;
   background: var(--ps-card);
   box-shadow: 0 10px 35px -15px color-mix(in srgb, var(--ps-c2) 28%, transparent);
@@ -390,7 +391,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   background: var(--ps-card);
   box-shadow: color-mix(in srgb, var(--ps-text) 7%, transparent) 0 0 3px;
 }
-.launcher .demo { border-radius: 8px; background: linear-gradient(145deg, var(--ps-c7), var(--ps-c5)); }
+.launcher .demo { border-radius: 5px; background: linear-gradient(145deg, var(--ps-c7), var(--ps-c5)); }
 .launcher .theme-demo { --base: var(--ps-base); }
 .launcher .appearance {
   min-height: 34px;
