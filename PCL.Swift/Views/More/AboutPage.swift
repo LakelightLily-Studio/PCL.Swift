@@ -21,6 +21,7 @@ struct AboutPage: View {
                                 .init("GitHub 主页", "https://github.com/functy23"))
                     
                     ProfileView(.init("LakelightLily", fallback: .lakelightLily), "LakelightLily Studio", "PCL.Swift 的开发团队",
+                                .init("官网", "https://lakelightlily.pages.dev"),
                                 .init("GitHub 主页", "https://github.com/LakelightLily-Studio"))
                     
                     ProfileView(.init("PCLMac", fallback: .pclMac), "PCL.Swift", "当前版本：\(Metadata.appVersion) (\(Metadata.bundleVersion))",
