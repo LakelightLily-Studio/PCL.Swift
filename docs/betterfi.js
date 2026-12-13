@@ -41,6 +41,9 @@ function test(item) {
   reason.textContent = message;
   result.classList.toggle('pick', pick);
   result.classList.toggle('skip', !pick);
+  result.classList.remove('flash');
+  void result.offsetWidth;
+  result.classList.add('flash');
   for (const button of document.querySelectorAll('[data-item]')) {
     button.setAttribute('aria-pressed', String(button.dataset.item === item));
   }
