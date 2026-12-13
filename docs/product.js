@@ -54,6 +54,7 @@ if (swatches) {
     option.setAttribute('aria-label', name);
     option.addEventListener('change', () => {
       preview.style.setProperty('--base', color);
+      document.body.style.setProperty('--ps-base', color);
       output.value = name;
     });
     label.append(option);
