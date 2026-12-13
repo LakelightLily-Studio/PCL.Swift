@@ -69,55 +69,26 @@
         </fieldset>
       </div>
       <div class="demo theme-demo">
-        <div class="pcl-frame" id="pcl-frame">
-          <div class="pcl-titlebar">
-            <div class="traffic"><i></i><i></i></div>
-            <b>PCL</b><small>Swift</small>
-            <div class="page-tabs">
-              <button class="active" aria-current="page" aria-label="启动"><svg viewBox="0 0 140 140" aria-hidden="true"><path d="M22 135 123 70 22 5v130Z"/></svg>启动</button>
-              <button aria-label="下载"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>下载</button>
-              <button aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2m10-10 2-2"/></svg>设置</button>
-              <button aria-label="更多"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>更多</button>
-            </div>
+        <section class="pcl-card component-card instances-card" aria-labelledby="component-card-title">
+          <button class="card-heading" id="component-card-title" type="button" aria-expanded="true">
+            常规实例<span class="fold" aria-hidden="true"></span>
+          </button>
+          <div class="card-content">
+            <button class="pcl-list-item selected">
+              <span class="selection"></span>
+              <img src="assets/pcl-grass.png" width="36" height="36" alt="">
+              <span><strong>生存世界</strong><small>1.21.4</small></span>
+            </button>
+            <button class="pcl-list-item">
+              <img src="assets/pcl-fabric.png" width="36" height="36" alt="">
+              <span><strong>模组工坊</strong><small>1.20.1 · Fabric</small></span>
+            </button>
+            <button class="pcl-list-item">
+              <img src="assets/crafting_table.png" width="36" height="36" alt="">
+              <span><strong>红石试验场</strong><small>1.20.1 · Forge</small></span>
+            </button>
           </div>
-          <div class="pcl-body">
-            <aside class="launch-sidebar">
-              <div class="account"><img src="assets/studio.png" width="48" height="48" alt=""><strong>Lily</strong><small>离线账号</small></div>
-              <div class="launch-buttons">
-                <button class="launch">启动游戏<small>生存世界</small></button>
-                <button>版本选择</button><button>版本设置</button>
-              </div>
-            </aside>
-            <div class="instance-page">
-              <section class="pcl-card directory-card">
-                <h4>当前目录：默认目录</h4>
-                <div class="card-content">
-                  <div class="setting-row"><span>路径</span><code>~/Library/Application Support/PCL.Swift/Instances</code></div>
-                  <div class="setting-row"><span>实例数</span><b>3</b></div>
-                  <div class="card-actions"><button>打开文件夹</button><button>更改显示名称</button><button class="danger">移除目录</button></div>
-                </div>
-              </section>
-              <section class="pcl-card instances-card">
-                <button class="card-heading" type="button" aria-expanded="true">常规实例<span class="fold"></span></button>
-                <div class="card-content">
-                  <button class="pcl-list-item selected">
-                    <span class="selection"></span>
-                    <img src="assets/pcl-grass.png" width="36" height="36" alt="">
-                    <span><strong>生存世界</strong><small>1.21.4</small></span>
-                  </button>
-                  <button class="pcl-list-item">
-                    <img src="assets/pcl-fabric.png" width="36" height="36" alt="">
-                    <span><strong>模组工坊</strong><small>1.20.1 · Fabric</small></span>
-                  </button>
-                  <button class="pcl-list-item">
-                    <img src="assets/crafting_table.png" width="36" height="36" alt="">
-                    <span><strong>红石试验场</strong><small>1.20.1 · Forge</small></span>
-                  </button>
-                </div>
-              </section>
-            </div>
-          </div>
-        </div>
+        </section>
         <label class="appearance"><input type="checkbox" id="dark-theme">深色外观</label>
       </div>
     </section>

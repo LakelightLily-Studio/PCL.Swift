@@ -65,17 +65,19 @@ if (swatches) {
 }
 
 const instanceCard = document.querySelector('.instances-card');
-instanceCard.querySelector('.card-heading').addEventListener('click', event => {
-  const expanded = event.currentTarget.getAttribute('aria-expanded') !== 'true';
-  event.currentTarget.setAttribute('aria-expanded', String(expanded));
-  instanceCard.classList.toggle('folded', !expanded);
-});
-
-const launchLabel = document.querySelector('.launch');
-for (const item of instanceCard.querySelectorAll('.pcl-list-item')) {
-  item.addEventListener('click', () => {
-    instanceCard.querySelector('.pcl-list-item.selected')?.classList.remove('selected');
-    item.classList.add('selected');
-    launchLabel.lastChild.textContent = item.querySelector('strong').textContent;
+if (instanceCard) {
+  instanceCard.querySelector('.card-heading').addEventListener('click', event => {
+    const expanded = event.currentTarget.getAttribute('aria-expanded') !== 'true';
+    event.currentTarget.setAttribute('aria-expanded', String(expanded));
+    instanceCard.classList.toggle('folded', !expanded);
   });
+
+  const launchLabel = document.querySelector('.launch');
+  for (const item of instanceCard.querySelectorAll('.pcl-list-item')) {
+    item.addEventListener('click', () => {
+      instanceCard.querySelector('.pcl-list-item.selected')?.classList.remove('selected');
+      item.classList.add('selected');
+      if (launchLabel) launchLabel.lastChild.textContent = item.querySelector('strong').textContent;
+    });
+  }
 }

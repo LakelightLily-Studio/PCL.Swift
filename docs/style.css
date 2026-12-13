@@ -3,9 +3,12 @@
   --secondary: #606064;
   --blue: #0066cc;
   --nav-height: 56px;
+  --mac-window-radius: 10px;
 }
 
 * { box-sizing: border-box; }
+/* Apple 式连续曲率：圆角在端点处继续平滑衔接，而不是普通圆角突然换向。 */
+*, *::before, *::after { corner-shape: superellipse(4); }
 html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
 body {
   margin: 0;
